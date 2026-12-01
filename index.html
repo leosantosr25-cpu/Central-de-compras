@@ -3,10 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#7c3aed">
+    <meta name="theme-color" content="#e3e8ed">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Central de Compras da Casa</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        violet: {
+                            50: '#eff4f4', 100: '#dce8e7', 200: '#bdd3d2', 300: '#92b6b4',
+                            400: '#649290', 500: '#467573', 600: '#365e5d', 700: '#2b4c4b',
+                            800: '#233e3e', 900: '#1d3333', 950: '#112020'
+                        },
+                        purple: {
+                            50: '#eef2f5', 100: '#dce4ea', 200: '#bfd0dc', 300: '#96b1c4',
+                            400: '#6c8ea6', 500: '#4f7189', 600: '#3e5a6e', 700: '#324959',
+                            800: '#283b48', 900: '#21303b', 950: '#151f27'
+                        },
+                        indigo: {
+                            50: '#eef2f6', 100: '#dde5ed', 200: '#bfd0df', 300: '#95b0c8',
+                            400: '#6b8dad', 500: '#4e6f8f', 600: '#3d5873', 700: '#32475d',
+                            800: '#293a4c', 900: '#22303f', 950: '#161f29'
+                        },
+                        fuchsia: {
+                            50: '#f6f1ed', 100: '#ebe0d7', 200: '#d8c3b2', 300: '#bfa088',
+                            400: '#a67e62', 500: '#8f654a', 600: '#785139', 700: '#62412e',
+                            800: '#503627', 900: '#422d22', 950: '#261913'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -16,12 +46,95 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        :root {
+            --neu-bg: #e3e8ed;
+            --neu-inset: #d9e0e7;
+            --neu-shadow-out: 8px 8px 18px #c3cad2, -8px -8px 18px #fafcff;
+            --neu-shadow-sm: 4px 4px 9px #c4cbd3, -4px -4px 9px #fafcff;
+            --neu-shadow-in: inset 3px 3px 7px #c0c8d0, inset -3px -3px 7px #f8fbff;
+            --lime: #c5f01e;
+            --lime-deep: #a8d10f;
+            --ink: #1f2a35;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(1200px 600px at 100% -10%, #f3f6f9 0%, transparent 60%), var(--neu-bg) !important;
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Cards e painéis existentes ganham relevo Soft UI (cards com borda colorida de destaque ficam como estão) */
+        .neu-card,
+        main .bg-white.rounded-3xl:not([class*="border-2"]),
+        main .bg-white.rounded-2xl:not([class*="border-2"]) {
+            background: linear-gradient(145deg, #eff3f7, #e0e6ec) !important;
+            border: 1px solid rgba(255, 255, 255, 0.75) !important;
+            box-shadow: var(--neu-shadow-out) !important;
+        }
+        /* Campos afundados (não afeta campos já embutidos em caixas pequenas) */
+        .neu-inset,
+        main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([class*="focus:outline-none"]),
+        main select,
+        main textarea {
+            background: var(--neu-inset) !important;
+            border: 1px solid rgba(255, 255, 255, 0.55) !important;
+            box-shadow: var(--neu-shadow-in) !important;
+        }
+        main input:focus, main select:focus, main textarea:focus {
+            outline: none;
+            box-shadow: var(--neu-shadow-in), 0 0 0 2px rgba(168, 209, 15, 0.55) !important;
+        }
+
+        .neu-sidebar {
+            background: linear-gradient(160deg, #f4f7fa 0%, #e1e6ec 100%);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 10px 10px 24px #c0c7cf, -8px -8px 20px #fbfdff;
+        }
+        .neu-banner {
+            background: linear-gradient(135deg, #2f4a49 0%, #1f3534 100%);
+            box-shadow: 10px 10px 22px #bcc3cb, -8px -8px 18px #f9fbff, inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .neu-icon-btn {
+            background: linear-gradient(145deg, #f1f5f9, #dde4ea);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: var(--neu-shadow-sm);
+            transition: box-shadow .15s ease, transform .15s ease;
+        }
+        .neu-icon-btn:hover { transform: translateY(-1px); }
+        .neu-icon-btn:active { box-shadow: var(--neu-shadow-in); transform: none; }
+        .neu-pill-accent {
+            background: linear-gradient(145deg, #3f716f, #2b4f4e);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 4px 4px 10px rgba(34, 45, 56, 0.25);
+        }
+        .neu-pill-lime {
+            background: linear-gradient(145deg, #d3f63f, #b5de14);
+            color: var(--ink);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 4px 4px 10px rgba(120, 150, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        .neu-pill-lime:hover { filter: brightness(1.04); }
+        .neu-nav-active {
+            background: linear-gradient(145deg, #d3f63f, #b5de14);
+            color: var(--ink);
+            box-shadow: 4px 4px 10px rgba(120, 150, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+        }
+        .neu-mobile-nav {
+            background: linear-gradient(145deg, #f4f7fa, #e2e7ed);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 8px 8px 20px rgba(150, 160, 172, 0.55), -6px -6px 16px rgba(255, 255, 255, 0.9);
+        }
+        /* Modais e pop-ups: cantos e sombras mais refinados */
+        .fixed > .bg-white.rounded-3xl, form.bg-white.rounded-3xl {
+            box-shadow: 0 24px 60px rgba(28, 40, 52, 0.28) !important;
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased pb-24 md:pb-12">
+<body class="text-slate-800 antialiased pb-24 md:pb-8">
     <div id="root"></div>
 
     <script>
@@ -814,73 +927,123 @@
             const modoLocal = CB.mode === 'local';
             const saudacao = (() => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; })();
 
+            const TITULOS_ABAS = {
+                inicio: 'Painel da Casa', estoque: 'Estoque & Despensa', compras: 'Histórico de Compras',
+                lista: 'Lista de Compras', comparativo: 'Onde Compensa', receitas: 'Receitas da Casa',
+                ofertas: 'Ofertas Vigentes', monitor: 'Sites dos Mercados', ru: 'Cardápio RU',
+                precos: 'Histórico de Preços', gastos: 'Controle de Gastos', relatorios: 'Relatórios'
+            };
+
             return (
-                <div className="min-h-screen pb-24 md:pb-12 bg-slate-50">
+                <div className="min-h-screen pb-28 md:pb-10 md:pl-[264px]">
                     {toast && (
-                        <div className={`fixed top-4 right-4 z-[60] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2 ${toast.tipo === 'erro' ? 'bg-rose-600' : 'bg-violet-700'}`}>
+                        <div className={`fixed top-4 right-4 z-[60] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2 ${toast.tipo === 'erro' ? 'bg-rose-700' : 'bg-violet-700'}`}>
                             <Icon name={toast.tipo === 'erro' ? 'alert-circle' : 'check-circle'} className="w-5 h-5" />
                             <span className="font-medium text-xs sm:text-sm">{toast.msg}</span>
                         </div>
                     )}
 
-                    <header className="bg-gradient-to-r from-violet-800 via-purple-800 to-indigo-900 text-white shadow-lg sticky top-0 z-40">
-                        <div className="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
-                            <div className="flex items-center space-x-3">
-                                <div className="bg-white/15 p-2.5 rounded-2xl border border-white/20">
-                                    <Icon name="shopping-cart" className="w-6 h-6 text-purple-100" />
-                                </div>
-                                <div>
-                                    <div className="flex items-center space-x-2">
-                                        <h1 className="text-base sm:text-lg font-bold tracking-tight">Central de Compras</h1>
-                                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${modoLocal ? 'bg-amber-500/25 text-amber-200' : 'bg-emerald-500/25 text-emerald-200'}`}>
-                                            {modoLocal ? '💾 Modo local' : '☁️ Nuvem ativa'}
-                                        </span>
+                    {/* Sidebar Lateral Soft UI (Desktop) */}
+                    <aside className="hidden md:flex fixed top-4 bottom-4 left-4 w-[236px] z-40 rounded-[28px] neu-sidebar text-slate-700 p-4 flex-col justify-between overflow-y-auto no-scrollbar">
+                        <div>
+                            <div className="flex flex-col items-center text-center pt-2 pb-4 border-b border-slate-300/60">
+                                <div className="w-16 h-16 rounded-full neu-icon-btn flex items-center justify-center mb-2.5">
+                                    <div className="w-11 h-11 rounded-full neu-pill-lime flex items-center justify-center">
+                                        <Icon name="home" className="w-5 h-5" />
                                     </div>
-                                    <p className="text-[11px] text-purple-200">Tatico • Pro Brazilian • Assaí • Costa{user.email ? ` • ${user.email}` : ''}</p>
                                 </div>
+                                <p className="text-sm font-bold text-slate-800 tracking-tight">{saudacao}!</p>
+                                <p className="text-[11px] text-slate-500 truncate max-w-full px-2">
+                                    {modoLocal ? 'Armazenamento Local' : (user.email || 'Nuvem Sincronizada')}
+                                </p>
+                                <span className={`mt-2 text-[10px] px-2.5 py-0.5 rounded-full font-semibold ${modoLocal ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                                    {modoLocal ? '💾 Modo local' : '☁️ Nuvem ativa'}
+                                </span>
                             </div>
-                            <div className="flex items-center space-x-2">
-                                <button onClick={() => setModalBuscaGlobal(true)} className="bg-white/15 hover:bg-white/25 p-2.5 rounded-xl transition" title="Pesquisa global">
-                                    <Icon name="search" className="w-4 h-4" />
+
+                            <nav className="mt-4 space-y-1">
+                                <DesktopNavBtn ativo={abaAtiva === 'inicio'} onClick={() => setAbaAtiva('inicio')} icon="home" label="Painel Geral" />
+                                <DesktopNavBtn ativo={abaAtiva === 'estoque'} onClick={() => setAbaAtiva('estoque')} icon="layers" label="Estoque" />
+                                <DesktopNavBtn ativo={abaAtiva === 'lista'} onClick={() => setAbaAtiva('lista')} icon="list-checks" label="Lista de Compras" badge={pendentesLista} />
+                                <DesktopNavBtn ativo={abaAtiva === 'compras'} onClick={() => setAbaAtiva('compras')} icon="shopping-bag" label="Compras & Notas" />
+                                <DesktopNavBtn ativo={abaAtiva === 'comparativo'} onClick={() => setAbaAtiva('comparativo')} icon="scale" label="Onde Compensa" />
+                                <DesktopNavBtn ativo={abaAtiva === 'ofertas'} onClick={() => setAbaAtiva('ofertas')} icon="tag" label="Ofertas" />
+                                <DesktopNavBtn ativo={abaAtiva === 'gastos'} onClick={() => setAbaAtiva('gastos')} icon="wallet" label="Gastos" />
+                                <DesktopNavBtn ativo={abaAtiva === 'precos'} onClick={() => setAbaAtiva('precos')} icon="trending-up" label="Preços" />
+                                <DesktopNavBtn ativo={abaAtiva === 'receitas'} onClick={() => setAbaAtiva('receitas')} icon="chef-hat" label="Receitas" />
+                                <DesktopNavBtn ativo={abaAtiva === 'monitor'} onClick={() => setAbaAtiva('monitor')} icon="globe" label="Mercados" />
+                                <DesktopNavBtn ativo={abaAtiva === 'ru'} onClick={() => setAbaAtiva('ru')} icon="utensils" label="Cardápio RU" />
+                                <DesktopNavBtn ativo={abaAtiva === 'relatorios'} onClick={() => setAbaAtiva('relatorios')} icon="bar-chart-3" label="Relatórios" />
+                            </nav>
+                        </div>
+
+                        <div className="mt-4 rounded-2xl neu-inset p-3.5 text-center space-y-2.5">
+                            <div className="w-9 h-9 mx-auto rounded-xl neu-icon-btn flex items-center justify-center text-slate-700">
+                                <Icon name="file-text" className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <p className="text-xs font-bold text-slate-800">Registro Rápido</p>
+                                <p className="text-[10px] text-slate-500">Lance cupom fiscal ou nova compra</p>
+                            </div>
+                            <button onClick={() => setModalCompra(true)} className="w-full py-2 rounded-full text-xs font-bold neu-pill-lime transition">
+                                + Nova Compra
+                            </button>
+                        </div>
+                    </aside>
+
+                    {/* Barra Superior Compacta (Mobile) */}
+                    <header className="md:hidden px-4 pt-4 pb-2 flex justify-between items-center">
+                        <div className="min-w-0">
+                            <h1 className="text-base font-bold text-slate-800 truncate">{TITULOS_ABAS[abaAtiva] || 'Central da Casa'}</h1>
+                            <p className="text-[11px] text-slate-500">{modoLocal ? '💾 Modo local' : '☁️ Nuvem ativa'}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <button onClick={() => setModalBuscaGlobal(true)} className="neu-icon-btn p-2.5 rounded-full text-slate-700" title="Pesquisa global"><Icon name="search" className="w-4 h-4" /></button>
+                            <button onClick={() => setModalConfig(true)} className="neu-icon-btn p-2.5 rounded-full text-slate-700" title="Configurações e backup"><Icon name="settings" className="w-4 h-4" /></button>
+                            {!modoLocal && (
+                                <button onClick={sair} className="neu-icon-btn p-2.5 rounded-full text-slate-700" title="Sair"><Icon name="log-out" className="w-4 h-4" /></button>
+                            )}
+                            <button onClick={() => setModalCompra(true)} className="neu-pill-lime px-3.5 py-2 rounded-full text-xs font-bold">+ Compra</button>
+                        </div>
+                    </header>
+
+                    <main className="max-w-6xl mx-auto px-4 md:px-7 py-4 md:py-6">
+                        {/* Topbar Soft UI (Desktop) */}
+                        <div className="hidden md:flex items-center justify-between gap-4 mb-6">
+                            <h1 className="text-2xl font-bold text-slate-800 tracking-tight">{TITULOS_ABAS[abaAtiva] || 'Dashboard'}</h1>
+
+                            <button
+                                onClick={() => setModalBuscaGlobal(true)}
+                                className="neu-inset flex-1 max-w-md px-4 py-2.5 rounded-full flex items-center gap-2.5 text-xs text-slate-500 hover:text-slate-700 transition text-left"
+                            >
+                                <Icon name="search" className="w-4 h-4 text-slate-400" />
+                                <span>Pesquisar produtos, marcas ou preços...</span>
+                            </button>
+
+                            <div className="flex items-center gap-2.5">
+                                <button onClick={() => setAbaAtiva('estoque')} className="neu-icon-btn relative w-10 h-10 rounded-full flex items-center justify-center text-slate-700" title="Alertas de estoque">
+                                    <Icon name="alert-triangle" className="w-4 h-4" />
+                                    {itensAbaixoMinimo.length > 0 && (
+                                        <span className="absolute -top-1 -right-1 bg-amber-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">
+                                            {itensAbaixoMinimo.length}
+                                        </span>
+                                    )}
                                 </button>
-                                <button onClick={() => setModalConfig(true)} className="bg-white/15 hover:bg-white/25 p-2.5 rounded-xl transition" title="Configurações e backup">
+                                <button onClick={() => setModalConfig(true)} className="neu-icon-btn w-10 h-10 rounded-full flex items-center justify-center text-slate-700" title="Configurações e Backup">
                                     <Icon name="settings" className="w-4 h-4" />
                                 </button>
-                                <button onClick={() => setModalCompra(true)} className="bg-white text-violet-800 hover:bg-purple-50 text-xs sm:text-sm px-3.5 py-2 rounded-xl font-bold flex items-center space-x-1.5 shadow-md transition">
-                                    <Icon name="plus" className="w-4 h-4" />
-                                    <span className="hidden sm:inline">Nova Compra</span>
-                                    <span className="sm:hidden">Compra</span>
-                                </button>
                                 {!modoLocal && (
-                                    <button onClick={sair} className="bg-white/15 hover:bg-white/25 p-2.5 rounded-xl transition" title="Sair">
+                                    <button onClick={sair} className="neu-icon-btn w-10 h-10 rounded-full flex items-center justify-center text-slate-700" title="Sair da conta">
                                         <Icon name="log-out" className="w-4 h-4" />
                                     </button>
                                 )}
                             </div>
                         </div>
 
-                        <div className="hidden md:block bg-black/15 border-t border-white/10">
-                            <div className="max-w-6xl mx-auto px-4 flex space-x-1 py-1.5 overflow-x-auto no-scrollbar">
-                                <DesktopNavBtn ativo={abaAtiva === 'inicio'} onClick={() => setAbaAtiva('inicio')} icon="home" label="Início" />
-                                <DesktopNavBtn ativo={abaAtiva === 'estoque'} onClick={() => setAbaAtiva('estoque')} icon="layers" label="Estoque" />
-                                <DesktopNavBtn ativo={abaAtiva === 'compras'} onClick={() => setAbaAtiva('compras')} icon="shopping-bag" label="Compras" />
-                                <DesktopNavBtn ativo={abaAtiva === 'lista'} onClick={() => setAbaAtiva('lista')} icon="list-checks" label="Lista de Compras" badge={pendentesLista} />
-                                <DesktopNavBtn ativo={abaAtiva === 'comparativo'} onClick={() => setAbaAtiva('comparativo')} icon="scale" label="Onde Compensa" />
-                                <DesktopNavBtn ativo={abaAtiva === 'receitas'} onClick={() => setAbaAtiva('receitas')} icon="chef-hat" label="Receitas" />
-                                <DesktopNavBtn ativo={abaAtiva === 'ofertas'} onClick={() => setAbaAtiva('ofertas')} icon="tag" label="Ofertas" />
-                                <DesktopNavBtn ativo={abaAtiva === 'monitor'} onClick={() => setAbaAtiva('monitor')} icon="globe" label="Sites dos mercados" />
-                                <DesktopNavBtn ativo={abaAtiva === 'ru'} onClick={() => setAbaAtiva('ru')} icon="utensils" label="Cardápio RU" />
-                                <DesktopNavBtn ativo={abaAtiva === 'precos'} onClick={() => setAbaAtiva('precos')} icon="trending-up" label="Preços" />
-                                <DesktopNavBtn ativo={abaAtiva === 'gastos'} onClick={() => setAbaAtiva('gastos')} icon="wallet" label="Gastos" />
-                                <DesktopNavBtn ativo={abaAtiva === 'relatorios'} onClick={() => setAbaAtiva('relatorios')} icon="bar-chart-3" label="Relatórios" />
-                            </div>
-                        </div>
-                    </header>
-
-                    <main className="max-w-6xl mx-auto px-4 py-6">
                         {abaAtiva === 'inicio' && (
                             <Dashboard
                                 saudacao={saudacao}
+                                compras={compras}
                                 produtosComEstoque={produtosComEstoque}
                                 itensAbaixoMinimo={itensAbaixoMinimo}
                                 metricasGasto={metricasGasto}
@@ -1000,7 +1163,7 @@
                     {(abaAtiva === 'estoque' || abaAtiva === 'inicio') && (
                         <button
                             onClick={() => setModalBaixaChat(true)}
-                            className="fixed bottom-20 md:bottom-6 right-4 z-30 bg-violet-700 hover:bg-violet-600 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-2 transition hover:scale-105 active:scale-95"
+                            className="fixed bottom-24 md:bottom-6 right-4 z-30 bg-violet-700 hover:bg-violet-600 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-2 transition hover:scale-105 active:scale-95"
                             title="Registrar consumo por voz ou texto"
                         >
                             <Icon name="mic" className="w-4 h-4" />
@@ -1008,7 +1171,7 @@
                         </button>
                     )}
 
-                    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 py-2 px-1 shadow-lg z-30 md:hidden overflow-x-auto no-scrollbar">
+                    <nav className="fixed bottom-3 left-3 right-3 neu-mobile-nav rounded-[26px] py-2 px-1 z-30 md:hidden overflow-x-auto no-scrollbar">
                         <div className="flex justify-around items-center min-w-max px-2 space-x-1">
                             <NavBtn ativo={abaAtiva === 'inicio'} onClick={() => setAbaAtiva('inicio')} icon="home" label="Início" />
                             <NavBtn ativo={abaAtiva === 'estoque'} onClick={() => setAbaAtiva('estoque')} icon="layers" label="Estoque" />
@@ -1121,123 +1284,289 @@
 
         function NavBtn({ ativo, onClick, icon, label, badge }) {
             return (
-                <button onClick={onClick} className={`flex flex-col items-center relative py-1.5 px-2.5 rounded-xl transition ${ativo ? 'text-violet-700 font-bold' : 'text-slate-400 hover:text-slate-600'}`}>
+                <button onClick={onClick} className={`flex flex-col items-center relative py-1.5 px-3 rounded-2xl transition ${ativo ? 'neu-nav-active font-bold' : 'text-slate-500 hover:text-slate-700'}`}>
                     <Icon name={icon} className="w-5 h-5 mb-0.5" />
                     <span className="text-[10px] whitespace-nowrap">{label}</span>
-                    {badge > 0 && <span className="absolute top-0 right-1 bg-rose-500 text-white text-[9px] font-bold px-1.5 rounded-full">{badge}</span>}
+                    {badge > 0 && <span className="absolute top-0 right-1 bg-amber-700 text-white text-[9px] font-bold px-1.5 rounded-full">{badge}</span>}
                 </button>
             );
         }
 
         function DesktopNavBtn({ ativo, onClick, icon, label, badge }) {
             return (
-                <button onClick={onClick} className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap ${ativo ? 'bg-white text-violet-900 shadow-sm' : 'text-purple-100 hover:bg-white/10'}`}>
-                    <Icon name={icon} className="w-3.5 h-3.5" />
-                    <span>{label}</span>
-                    {badge > 0 && <span className="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{badge}</span>}
+                <button
+                    onClick={onClick}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition ${
+                        ativo
+                            ? 'neu-nav-active font-bold'
+                            : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'
+                    }`}
+                >
+                    <span className="flex items-center gap-3">
+                        <Icon name={icon} className={`w-4 h-4 ${ativo ? 'text-[#1f2a35]' : 'text-slate-400'}`} />
+                        <span>{label}</span>
+                    </span>
+                    {badge > 0 && (
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${ativo ? 'bg-[#1f2a35] text-white' : 'bg-amber-700 text-white'}`}>
+                            {badge}
+                        </span>
+                    )}
                 </button>
             );
         }
 
-        function Dashboard({ saudacao, produtosComEstoque, itensAbaixoMinimo, metricasGasto, estimativaProximaSemana, ofertas, pendentesLista, setAbaAtiva, onNovaCompra, onNovoProduto, onConsumir, onFotoAmpliada }) {
+        function Dashboard({ saudacao, compras = [], produtosComEstoque, itensAbaixoMinimo, metricasGasto, estimativaProximaSemana, ofertas, pendentesLista, setAbaAtiva, onNovaCompra, onNovoProduto, onConsumir, onFotoAmpliada }) {
             const qtdAcabando = itensAbaixoMinimo.filter(p => p.stockTotal > 0).length;
             const qtdAcabados = itensAbaixoMinimo.filter(p => p.stockTotal <= 0).length;
+            const emEstoque = produtosComEstoque.filter(p => p.stockTotal > 0).length;
             const lotesProximos = produtosComEstoque.flatMap(p => p.lotes).filter(l => {
                 const d = calcularDiasParaVencer(l.expiration_date);
                 return d !== null && d <= 7;
             });
 
+            // Barras dos últimos 7 dias (verde-limão = teve compra, cinza = sem compra)
+            const barrasSemana = useMemo(() => {
+                const nomesDia = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+                const hoje = new Date();
+                const dias = [];
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - i);
+                    const iso = fmtLocal(d);
+                    const soma = compras
+                        .filter(c => c.purchase_date === iso)
+                        .reduce((acc, c) => acc + Number(c.total || 0), 0);
+                    dias.push({ label: nomesDia[d.getDay()], valor: soma });
+                }
+                const maxVal = Math.max(...dias.map(d => d.valor), 1);
+                return dias.map((d) => ({
+                    ...d,
+                    altura: d.valor > 0 ? Math.max(22, Math.round((d.valor / maxVal) * 100)) : 12,
+                    cor: d.valor > 0 ? 'linear-gradient(180deg, #d6f84a, #b2db12)' : 'linear-gradient(180deg, #b9bfc7, #9ea5ae)'
+                }));
+            }, [compras]);
+
+            // Rosca: divisão por local do estoque
+            const divisaoLocais = useMemo(() => {
+                const config = [
+                    { id: 'despensa', label: 'Despensa', cor: '#35605e' },
+                    { id: 'geladeira', label: 'Geladeira', cor: '#6d8299' },
+                    { id: 'freezer', label: 'Freezer', cor: '#9aa8b8' },
+                    { id: 'higiene', label: 'Higiene & Limp.', cor: '#b4dd1a' },
+                    { id: 'frutas', label: 'Hortifruti', cor: '#b5754f' }
+                ];
+                const contagem = {};
+                produtosComEstoque.forEach(p => {
+                    const loc = obterLocalEstoque(p, null);
+                    const chave = config.some(c => c.id === loc) ? loc : 'despensa';
+                    contagem[chave] = (contagem[chave] || 0) + 1;
+                });
+                const total = Math.max(produtosComEstoque.length, 1);
+                let acumulado = 0;
+                return config.map(c => {
+                    const qtd = contagem[c.id] || 0;
+                    const pct = Math.round((qtd / total) * 100);
+                    const ini = acumulado;
+                    acumulado += (qtd / total) * 100;
+                    return { ...c, qtd, pct, ini, arco: (qtd / total) * 100 };
+                });
+            }, [produtosComEstoque]);
+
             return (
                 <div className="space-y-6">
-                    <div className="bg-gradient-to-r from-violet-800 via-purple-800 to-indigo-900 text-white p-5 rounded-3xl shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center space-y-3 md:space-y-0">
-                        <div>
-                            <h2 className="font-bold text-base flex items-center space-x-2">
-                                <Icon name="sparkles" className="w-5 h-5 text-purple-300" />
-                                <span>{saudacao}! Resumo da casa</span>
-                            </h2>
-                            <p className="text-xs text-purple-100 max-w-xl mt-1 leading-relaxed">
-                                Você tem <strong className="text-amber-300">{qtdAcabando} acabando</strong>, <strong className="text-rose-300">{qtdAcabados} acabados</strong> e <strong className="text-violet-200">{lotesProximos.length} vencidos ou perto de vencer</strong>.
-                            </p>
+                    {/* Banner principal */}
+                    <div className="neu-banner rounded-[26px] p-6 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
+                        <div className="flex items-center gap-5">
+                            <div className="hidden sm:flex w-16 h-16 rounded-2xl neu-pill-lime items-center justify-center shrink-0">
+                                <Icon name="package" className="w-8 h-8" />
+                            </div>
+                            <div>
+                                <h2 className="text-lg sm:text-xl font-bold tracking-tight">{saudacao}! Visão geral da despensa</h2>
+                                <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                                    <strong className="text-amber-200">{qtdAcabando} acabando</strong> • <strong className="text-rose-200">{qtdAcabados} em falta</strong> • <strong className="text-lime-200">{lotesProximos.length} vencidos ou perto de vencer</strong>
+                                </p>
+                            </div>
                         </div>
-                        <div className="flex space-x-2 w-full md:w-auto">
-                            <button onClick={onNovoProduto} className="flex-1 md:flex-initial bg-white/15 hover:bg-white/25 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5">
-                                <Icon name="camera" className="w-4 h-4" />
-                                <span>+ Produto</span>
+                        <div className="flex items-center gap-2.5 w-full md:w-auto">
+                            <button onClick={onNovoProduto} className="flex-1 md:flex-initial bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 px-4 py-2.5 rounded-full text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                <Icon name="plus" className="w-4 h-4" />
+                                <span>Produto</span>
                             </button>
-                            <button onClick={onNovaCompra} className="flex-1 md:flex-initial bg-white text-violet-800 hover:bg-purple-50 px-4 py-2.5 rounded-xl text-xs font-bold shadow transition flex items-center justify-center space-x-1.5">
-                                <Icon name="plus-circle" className="w-4 h-4" />
+                            <button onClick={onNovaCompra} className="flex-1 md:flex-initial neu-pill-lime px-5 py-2.5 rounded-full text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <Icon name="shopping-cart" className="w-4 h-4" />
                                 <span>Nova Compra</span>
                             </button>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                        <CardInd titulo="Em estoque" valor={produtosComEstoque.filter(p => p.stockTotal > 0).length} sub={`De ${produtosComEstoque.length} cadastrados`} cor="border-violet-300" icone="package" corIcone="text-violet-600" onClick={() => setAbaAtiva('estoque')} />
-                        <CardInd titulo="Acabando" valor={qtdAcabando} sub="Abaixo do mínimo" cor="border-amber-300" icone="alert-triangle" corIcone="text-amber-600" onClick={() => setAbaAtiva('estoque')} />
-                        <CardInd titulo="Acabados" valor={qtdAcabados} sub="Estoque zerado" cor="border-rose-300" icone="x-circle" corIcone="text-rose-600" onClick={() => setAbaAtiva('lista')} />
-                        <CardInd titulo="Validade" valor={lotesProximos.length} sub="Vencidos ou em até 7d" cor="border-purple-300" icone="clock" corIcone="text-purple-600" onClick={() => setAbaAtiva('estoque')} />
-                        <CardInd titulo="Gasto semana" valor={`R$ ${dinheiro(metricasGasto.semana)}`} sub="Últimos 7 dias" cor="border-indigo-300" icone="wallet" corIcone="text-indigo-600" onClick={() => setAbaAtiva('gastos')} />
-                        <CardInd titulo="Estimativa próx." valor={estimativaProximaSemana.itensBase > 0 ? `R$ ${dinheiro(estimativaProximaSemana.total)}` : 'Sem dados'} sub={estimativaProximaSemana.itensBase > 0 ? 'Reposição prevista' : 'Registre compras'} cor="border-emerald-300" icone="trending-up" corIcone="text-emerald-600" onClick={() => setAbaAtiva('gastos')} />
-                        <CardInd titulo="Ofertas" valor={ofertas.length} sub="Abaixo da média" cor="border-fuchsia-300" icone="tag" corIcone="text-fuchsia-600" onClick={() => setAbaAtiva('ofertas')} />
-                        <CardInd titulo="Lista de compras" valor={pendentesLista} sub="Itens pendentes" cor="border-violet-500" icone="list-checks" corIcone="text-violet-700" onClick={() => setAbaAtiva('lista')} />
+                    {/* Cards de indicadores */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <CardInd
+                            titulo="Em Estoque"
+                            valor={emEstoque}
+                            sub={`de ${produtosComEstoque.length} itens cadastrados`}
+                            icone="package"
+                            tom="linear-gradient(145deg, #d9f65c, #bfe621)"
+                            onClick={() => setAbaAtiva('estoque')}
+                        />
+                        <CardInd
+                            titulo="Lista Pendente"
+                            valor={pendentesLista}
+                            sub={`${qtdAcabando + qtdAcabados} abaixo do mínimo`}
+                            icone="list-checks"
+                            tom="linear-gradient(145deg, #f1f5f9, #dfe5eb)"
+                            onClick={() => setAbaAtiva('lista')}
+                        />
+                        <CardInd
+                            titulo="Gasto no Mês"
+                            valor={`R$ ${dinheiro(metricasGasto.mes)}`}
+                            sub={`7 dias: R$ ${dinheiro(metricasGasto.semana)}`}
+                            icone="wallet"
+                            tom="linear-gradient(145deg, #f1f5f9, #dfe5eb)"
+                            onClick={() => setAbaAtiva('gastos')}
+                        />
+                        <CardInd
+                            titulo="Validade & Alertas"
+                            valor={lotesProximos.length}
+                            sub={`${ofertas.length} ofertas detectadas`}
+                            icone="clock"
+                            tom="linear-gradient(145deg, #f1f5f9, #dfe5eb)"
+                            onClick={() => setAbaAtiva('estoque')}
+                        />
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                    {/* Gráficos: barras + rosca */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="neu-card rounded-[26px] p-5 flex flex-col justify-between">
                             <div className="flex justify-between items-center mb-4">
-                                <h3 className="text-sm font-bold text-slate-800 flex items-center space-x-2">
-                                    <Icon name="alert-triangle" className="w-4 h-4 text-amber-500" />
-                                    <span>Atenção imediata</span>
-                                </h3>
-                                <button onClick={() => setAbaAtiva('estoque')} className="text-xs text-violet-700 font-bold hover:underline">Ver estoque</button>
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-800">Movimentação de Compras</h3>
+                                    <p className="text-[11px] text-slate-500">Últimos 7 dias • Previsão: {estimativaProximaSemana.itensBase > 0 ? `R$ ${dinheiro(estimativaProximaSemana.total)}` : '—'}</p>
+                                </div>
+                                <button onClick={() => setAbaAtiva('gastos')} className="neu-icon-btn px-3 py-1 rounded-full text-[11px] font-semibold text-slate-700">
+                                    Esta Semana
+                                </button>
                             </div>
-                            <div className="space-y-2.5">
-                                {itensAbaixoMinimo.slice(0, 4).map(p => (
-                                    <div key={p.id} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                                        <div className="flex items-center space-x-3 min-w-0">
-                                            {p.image_url ? (
-                                                <img onClick={() => onFotoAmpliada({ url: p.image_url, nome: p.name })} src={p.image_url} alt="" className="w-10 h-10 object-cover rounded-xl cursor-pointer border" />
-                                            ) : (
-                                                <div className="w-10 h-10 bg-violet-100 text-violet-700 rounded-xl flex items-center justify-center text-xs">📦</div>
-                                            )}
-                                            <div className="min-w-0">
-                                                <p className="text-xs font-bold text-slate-800 truncate">{p.name}</p>
-                                                <p className="text-[10px] text-slate-500">Atual: <strong className={p.stockTotal <= 0 ? 'text-rose-600' : 'text-amber-600'}>{p.stockTotal} {p.unit}</strong> (mín: {p.minimum_stock})</p>
-                                            </div>
+                            <div className="grid grid-cols-7 gap-3 items-end h-40 pt-4 px-2">
+                                {barrasSemana.map((b, i) => (
+                                    <div key={i} className="flex flex-col items-center h-full justify-end gap-2" title={`R$ ${dinheiro(b.valor)}`}>
+                                        <div className="w-full max-w-[28px] h-28 rounded-full neu-inset p-1 flex items-end">
+                                            <div
+                                                style={{ height: `${b.altura}%`, background: b.cor }}
+                                                className="w-full rounded-full shadow-md transition-all duration-300"
+                                            />
                                         </div>
-                                        {p.stockTotal > 0 ? (
-                                            <button onClick={() => onConsumir(p)} className="bg-white border text-xs px-3 py-1.5 rounded-xl font-semibold text-slate-700 hover:bg-slate-50">Consumir</button>
-                                        ) : (
-                                            <span className="text-[10px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full whitespace-nowrap">🔴 Acabou</span>
-                                        )}
+                                        <span className="text-[10px] font-semibold text-slate-500">{b.label}</span>
                                     </div>
                                 ))}
-                                {itensAbaixoMinimo.length === 0 && <p className="text-xs text-slate-400 py-4 text-center">Nenhum item abaixo do mínimo! 🟢</p>}
                             </div>
                         </div>
 
-                        <div className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                        <div className="neu-card rounded-[26px] p-5 flex flex-col justify-between">
                             <div className="flex justify-between items-center mb-4">
-                                <h3 className="text-sm font-bold text-slate-800 flex items-center space-x-2">
-                                    <Icon name="tag" className="w-4 h-4 text-fuchsia-600" />
-                                    <span>Melhores ofertas</span>
-                                </h3>
-                                <button onClick={() => setAbaAtiva('ofertas')} className="text-xs text-violet-700 font-bold hover:underline">Ver todas</button>
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-800">Divisão da Casa</h3>
+                                    <p className="text-[11px] text-slate-500">Itens por local de armazenamento</p>
+                                </div>
+                                <button onClick={() => setAbaAtiva('estoque')} className="neu-icon-btn px-3 py-1 rounded-full text-[11px] font-semibold text-slate-700">
+                                    Abrir Estoque
+                                </button>
+                            </div>
+                            <div className="flex items-center justify-around gap-4 py-2">
+                                <div className="relative w-32 h-32 shrink-0 flex items-center justify-center rounded-full neu-icon-btn p-2">
+                                    <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
+                                        <circle cx="18" cy="18" r="14" fill="none" stroke="#cfd6de" strokeWidth="5.5" />
+                                        {divisaoLocais.map(seg => seg.arco > 0 && (
+                                            <circle
+                                                key={seg.id}
+                                                cx="18" cy="18" r="14"
+                                                fill="none"
+                                                stroke={seg.cor}
+                                                strokeWidth="5.5"
+                                                strokeDasharray={`${(seg.arco * 0.88).toFixed(2)} 100`}
+                                                strokeDashoffset={`-${(seg.ini * 0.88).toFixed(2)}`}
+                                            />
+                                        ))}
+                                    </svg>
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span className="text-sm font-bold text-slate-800">{produtosComEstoque.length}</span>
+                                        <span className="text-[9px] text-slate-500">itens</span>
+                                    </div>
+                                </div>
+                                <div className="space-y-2 flex-1 max-w-[200px]">
+                                    {divisaoLocais.map(seg => (
+                                        <div key={seg.id} className="flex items-center justify-between text-xs">
+                                            <span className="flex items-center gap-2 text-slate-700 font-medium">
+                                                <span className="w-2.5 h-2.5 rounded-full shadow-sm" style={{ background: seg.cor }} />
+                                                {seg.label}
+                                            </span>
+                                            <span className="font-bold text-slate-700">{seg.pct}%</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Listas inferiores: reposição + ofertas */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="neu-card rounded-[26px] p-5">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="text-sm font-bold text-slate-800">Atenção imediata</h3>
+                                <button onClick={() => setAbaAtiva('lista')} className="neu-icon-btn px-3 py-1 rounded-full text-[11px] font-semibold text-slate-700">Ver Lista</button>
+                            </div>
+                            <div className="space-y-2.5">
+                                {itensAbaixoMinimo.slice(0, 4).map(p => (
+                                    <div key={p.id} className="flex items-center justify-between p-3 rounded-2xl neu-inset">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            {p.image_url ? (
+                                                <img onClick={() => onFotoAmpliada({ url: p.image_url, nome: p.name })} src={p.image_url} alt="" className="w-10 h-10 object-cover rounded-xl cursor-pointer border border-white/60" />
+                                            ) : (
+                                                <div className="w-10 h-10 neu-icon-btn rounded-xl flex items-center justify-center text-slate-600">
+                                                    <Icon name="package" className="w-4 h-4" />
+                                                </div>
+                                            )}
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-bold text-slate-800 truncate">{p.name}</p>
+                                                <p className="text-[10px] text-slate-500">
+                                                    Atual: <strong className={p.stockTotal <= 0 ? 'text-rose-700' : 'text-amber-700'}>{p.stockTotal} {p.unit}</strong> (mín: {p.minimum_stock})
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {p.stockTotal > 0 ? (
+                                            <button onClick={() => onConsumir(p)} className="neu-icon-btn text-xs px-3 py-1.5 rounded-full font-semibold text-slate-700">Consumir</button>
+                                        ) : (
+                                            <span className="text-[10px] font-bold bg-rose-200/70 text-rose-800 px-2.5 py-1 rounded-full whitespace-nowrap">🔴 Acabou</span>
+                                        )}
+                                    </div>
+                                ))}
+                                {itensAbaixoMinimo.length === 0 && <p className="text-xs text-slate-500 py-4 text-center">Nenhum item abaixo do mínimo! 🟢</p>}
+                            </div>
+                        </div>
+
+                        <div className="neu-card rounded-[26px] p-5">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="text-sm font-bold text-slate-800">Melhores ofertas</h3>
+                                <button onClick={() => setAbaAtiva('ofertas')} className="neu-icon-btn px-3 py-1 rounded-full text-[11px] font-semibold text-slate-700">Ver Todas</button>
                             </div>
                             <div className="space-y-2.5">
                                 {ofertas.slice(0, 4).map(o => (
-                                    <div key={o.id} className="flex items-center justify-between p-3 rounded-2xl bg-fuchsia-50/50 border border-fuchsia-100">
-                                        <div>
-                                            <p className="text-xs font-bold text-slate-800">{o.name}</p>
+                                    <div key={o.id} className="flex items-center justify-between p-3 rounded-2xl neu-inset">
+                                        <div className="min-w-0 pr-2">
+                                            <p className="text-xs font-bold text-slate-800 truncate">{o.name}</p>
                                             <p className="text-[10px] text-slate-500">{o.estabelecimento} — média: <span className="line-through">R$ {dinheiro(o.media)}</span></p>
                                         </div>
-                                        <div className="text-right">
-                                            <span className="text-xs font-bold text-violet-700">R$ {dinheiro(o.precoAtual)}</span>
-                                            <span className="block text-[10px] bg-fuchsia-100 text-fuchsia-800 font-bold px-1.5 py-0.5 rounded-full">-{o.desconto.toFixed(0)}%</span>
+                                        <div className="flex items-center gap-2.5 shrink-0">
+                                            <div className="text-right">
+                                                <span className="text-xs font-bold text-violet-800 block">R$ {dinheiro(o.precoAtual)}</span>
+                                                <span className="text-[10px] font-bold text-emerald-800">-{o.desconto.toFixed(0)}%</span>
+                                            </div>
+                                            <button onClick={() => setAbaAtiva('comparativo')} className="w-8 h-8 rounded-full neu-pill-lime flex items-center justify-center" title="Comparar mercados">
+                                                <Icon name="scale" className="w-3.5 h-3.5" />
+                                            </button>
                                         </div>
                                     </div>
                                 ))}
-                                {ofertas.length === 0 && <p className="text-xs text-slate-400 py-4 text-center">Registre 2 ou mais compras do mesmo item para detectar quedas de preço.</p>}
+                                {ofertas.length === 0 && <p className="text-xs text-slate-500 py-4 text-center">Registre 2 ou mais compras do mesmo item para detectar quedas de preço.</p>}
                             </div>
                         </div>
                     </div>
@@ -1245,16 +1574,20 @@
             );
         }
 
-        function CardInd({ titulo, valor, sub, cor, icone, corIcone, onClick }) {
+        function CardInd({ titulo, valor, sub, icone, tom, onClick }) {
             return (
-                <div onClick={onClick} className={`bg-white rounded-3xl p-4 shadow-sm border-2 ${cor} cursor-pointer hover:shadow-md transition flex flex-col justify-between`}>
-                    <div className="flex justify-between items-start mb-2">
-                        <span className="text-xs font-semibold text-slate-500">{titulo}</span>
-                        <div className={`p-2 rounded-xl bg-slate-50 ${corIcone}`}><Icon name={icone} className="w-4 h-4" /></div>
+                <div
+                    onClick={onClick}
+                    style={{ background: tom }}
+                    className="rounded-[24px] p-4 sm:p-5 cursor-pointer transition hover:-translate-y-0.5 border border-white/70 shadow-[8px_8px_18px_#c3cad2,-8px_-8px_18px_#fafcff] flex flex-col justify-between min-h-[132px]"
+                >
+                    <div className="w-10 h-10 rounded-2xl neu-icon-btn flex items-center justify-center text-slate-700 mb-3">
+                        <Icon name={icone} className="w-5 h-5" />
                     </div>
                     <div>
-                        <h4 className="text-base sm:text-lg font-bold text-slate-800">{valor}</h4>
-                        <p className="text-[10px] text-slate-400 mt-0.5">{sub}</p>
+                        <p className="text-xs font-semibold text-slate-600">{titulo}</p>
+                        <h4 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">{valor}</h4>
+                        <p className="text-[10px] text-slate-500 mt-1">{sub}</p>
                     </div>
                 </div>
             );
