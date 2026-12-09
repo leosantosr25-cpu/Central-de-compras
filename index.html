@@ -2087,246 +2087,198 @@
             );
         }
 
-        function ComparativoMercadosView({ listaCompras, produtos, historicoPrecos, ofertasSiteAtivas, establishments, setAbaAtiva, onUploadNF, executar, mostrarToast }) {
-            const [apenasOfertas, setApenasOfertas] = useState(false);
-            const [economiaMinDivisao, setEconomiaMinDivisao] = useState(10);
+        // ---------- Correspondência item ↔ oferta (tolerante a nomes longos de tabloide) ----------
+        const MATCH_IGNORAR = new Set(['liquido', 'tradicional', 'comum', 'cremoso', 'refinado', 'tipo', 'sabor', 'unid', 'pct', 'pacote', 'duzia', 'lata', 'caixa', 'cabeca', 'maco']);
+        const MATCH_SINONIMOS = { bolacha: 'biscoito', bolachas: 'biscoito', biscoitos: 'biscoito', refri: 'refrigerante', pvc: 'pvc', higienico: 'higienico' };
+        function palavrasChave(s) {
+            return tokensNome(String(s || '').replace(/\([^)]*\)/g, ' '))
+                .filter(t => t.length > 1 && /^[a-z]/.test(t) && !MATCH_IGNORAR.has(t))
+                .map(t => MATCH_SINONIMOS[t] || t);
+        }
+        const raizToken = t => (t.length > 4 ? t.replace(/(as|os|es|a|o|s)$/, '') : t);
+        const tokenBate = (a, b) => {
+            if (a === b) return true;
+            const ra = raizToken(a), rb = raizToken(b);
+            return ra === rb || (ra.length >= 4 && rb.length >= 4 && (ra.startsWith(rb) || rb.startsWith(ra)));
+        };
+        function pontuarMatchOferta(nomeItem, nomeOferta) {
+            const ti = palavrasChave(nomeItem);
+            const to = palavrasChave(nomeOferta);
+            if (ti.length === 0 || to.length === 0) return 0;
+            // a palavra principal do item precisa estar no começo do nome da oferta
+            if (!to.slice(0, 2).some(t => tokenBate(ti[0], t))) return 0;
+            const bateram = ti.filter(t => to.some(o => tokenBate(t, o))).length;
+            if (bateram < Math.ceil(ti.length * 0.67)) return 0;
+            return (bateram / ti.length) * 0.6 + (bateram / to.length) * 0.4;
+        }
+
+        function ComparativoMercadosView({ listaCompras, produtos, historicoPrecos, ofertasSiteAtivas, establishments, setAbaAtiva, onUploadNF }) {
+            const pendentes = useMemo(() => listaCompras.filter(l => !l.purchased), [listaCompras]);
+            const [escopo, setEscopo] = useState(null);
+            const escopoEfetivo = escopo || (pendentes.length > 0 ? 'lista' : 'produtos');
+            const [mercadoAberto, setMercadoAberto] = useState(null);
             const [termometrosAbertos, setTermometrosAbertos] = useState({});
 
-            const pendentes = useMemo(() => listaCompras.filter(l => !l.purchased), [listaCompras]);
+            const ofertasVigentes = useMemo(() => ofertasSiteAtivas.filter(ehOfertaVigente), [ofertasSiteAtivas]);
+            const ofertasHist = useMemo(
+                () => historicoPrecos.filter(h => h.from_site && !h.expired && ehOfertaVigente(h) && Number(h.price) > 0),
+                [historicoPrecos]
+            );
 
             const mercados = useMemo(() => {
-                const base = establishments.filter(e => e !== 'Outro');
-                const setM = new Set(base);
-                ofertasSiteAtivas.filter(ehOfertaVigente).forEach(o => { if (o.mercado) setM.add(o.mercado); });
+                const setM = new Set(establishments.filter(e => e !== 'Outro'));
+                ofertasVigentes.forEach(o => { if (o.mercado) setM.add(o.mercado); });
                 return Array.from(setM);
-            }, [establishments, ofertasSiteAtivas]);
+            }, [establishments, ofertasVigentes]);
 
-            const calcularTermometro = (prod, precoAtual) => {
-                if (!prod || !(precoAtual > 0)) return null;
-                const ps = historicoPrecos
-                    .filter(h => h.product_id === prod.id && Number(h.price) > 0)
-                    .map(h => Number(h.price));
-                if (ps.length === 0) return null;
-                const min = Math.min(...ps);
-                const max = Math.max(...ps);
-                const avg = ps.reduce((a, b) => a + b, 0) / ps.length;
-                if (precoAtual <= min * 1.02) {
-                    return { emoji: '🟢', cls: 'bg-emerald-100 text-emerald-800', label: 'No menor preço histórico', min, avg, max, count: ps.length };
-                }
-                if (precoAtual <= avg * 1.02) {
-                    return { emoji: '🟡', cls: 'bg-amber-100 text-amber-800', label: 'Na média ou abaixo', min, avg, max, count: ps.length };
-                }
-                return { emoji: '🔴', cls: 'bg-rose-100 text-rose-700', label: 'Acima da média histórica', min, avg, max, count: ps.length };
-            };
-
-            const resultado = useMemo(() => {
-                if (pendentes.length === 0) return { cards: [], split: null };
-
-                const acharOfertaNoMercado = (itemLista, prod, mercado) => {
-                    const mNorm = normalizar(mercado);
-                    const candidatas = [];
-
-                    ofertasSiteAtivas.filter(ehOfertaVigente).forEach(o => {
-                        if (normalizar(o.mercado) !== mNorm) return;
-                        let bateu = false;
-                        if (prod && o.id_item_estoque && o.id_item_estoque === prod.id) bateu = true;
-                        else if (prod && o.prod && o.prod.id === prod.id) bateu = true;
-                        else {
-                            const tItem = tokensNome(itemLista.product_name);
-                            const setOf = new Set(tokensNome(o.produto));
-                            if (tItem.length > 0 && tItem.every(t => setOf.has(t)) && tItem.length / Math.max(setOf.size, 1) >= 0.35) {
-                                bateu = true;
-                            }
-                        }
-                        if (bateu && Number(o.preco) > 0) {
-                            candidatas.push({
-                                preco: Number(o.preco),
-                                nomeOferta: o.produto,
-                                marca: o.marca || (prod && prod.brand) || '',
-                                link: o.link || LINKS_MERCADOS[mercado] || '',
-                                data: o.data
-                            });
-                        }
-                    });
-
-                    if (prod) {
-                        historicoPrecos
-                            .filter(h => h.from_site && ehOfertaVigente(h) && h.product_id === prod.id && normalizar(h.source) === mNorm && Number(h.price) > 0)
-                            .forEach(h => {
-                                candidatas.push({
-                                    preco: Number(h.price),
-                                    nomeOferta: h.product_name || prod.name,
-                                    marca: h.brand || prod.brand || '',
-                                    link: h.link || LINKS_MERCADOS[mercado] || '',
-                                    data: h.date
-                                });
-                            });
-                    }
-
-                    if (candidatas.length === 0) return null;
-                    candidatas.sort((a, b) => a.preco - b.preco);
-                    return candidatas[0];
-                };
-
-                // Preço base por mercado: 1) última nota fiscal naquele mercado, 2) média das notas, 3) preço padrão
-                const obterPrecoBaseMercado = (itemLista, prod, mercado) => {
-                    const mNorm = normalizar(mercado);
-                    if (prod) {
-                        const notasMercado = historicoPrecos
-                            .filter(h => !h.from_site && (h.from_nota || h.purchase_id) && h.product_id === prod.id && normalizar(h.source) === mNorm && Number(h.price) > 0)
-                            .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-                        if (notasMercado.length > 0) {
-                            return { preco: Number(notasMercado[0].price), origem: 'nota_mercado', dataNota: notasMercado[0].date };
-                        }
-                        const notasGerais = historicoPrecos
-                            .filter(h => !h.from_site && h.product_id === prod.id && Number(h.price) > 0)
-                            .map(h => Number(h.price));
-                        if (notasGerais.length > 0) {
-                            const mediaNotas = notasGerais.reduce((a, b) => a + b, 0) / notasGerais.length;
-                            return { preco: Number(mediaNotas.toFixed(2)), origem: 'media_notas' };
-                        }
-                    }
-                    if (Number(itemLista.default_price) > 0) return { preco: Number(itemLista.default_price), origem: 'padrao' };
-                    if (prod && Number(prod.default_price) > 0) return { preco: Number(prod.default_price), origem: 'padrao' };
-                    return { preco: 0, origem: 'sem_preco' };
-                };
-
-                // Armazena melhor oferta/preço por item para cenário dividido
-                const melhorPorItem = new Map();
-
-                const cards = mercados.map(mercado => {
-                    let somaOfertas = 0;
-                    let somaBase = 0;
-                    let somaReferenciaOfertas = 0;
-                    const itensEmOferta = [];
-                    const itensPadrao = [];
-                    let itensSemPrecoBase = 0;
-
-                    pendentes.forEach(item => {
+            const itens = useMemo(() => {
+                if (escopoEfetivo === 'lista') {
+                    return pendentes.map(item => {
                         const prod = item.product_id
                             ? produtos.find(p => p.id === item.product_id)
                             : acharProdutoDaOferta(item.product_name, produtos);
-                        const qtd = Number(item.quantity || 1) > 0 ? Number(item.quantity) : 1;
-                        const baseInfo = obterPrecoBaseMercado(item, prod, mercado);
-                        const precoRefLista = Number(item.default_price) > 0 ? Number(item.default_price) : (prod && Number(prod.default_price) > 0 ? Number(prod.default_price) : baseInfo.preco);
-                        const oferta = acharOfertaNoMercado(item, prod, mercado);
-
-                        const precoEfetivo = oferta ? oferta.preco : baseInfo.preco;
-                        if (precoEfetivo > 0) {
-                            const atualBest = melhorPorItem.get(item.id);
-                            const sub = precoEfetivo * qtd;
-                            if (!atualBest || (!apenasOfertas ? sub < atualBest.subtotal : (oferta && (!atualBest.ehOferta || sub < atualBest.subtotal)))) {
-                                if (!apenasOfertas || oferta) {
-                                    melhorPorItem.set(item.id, {
-                                        itemId: item.id,
-                                        nome: oferta ? oferta.nomeOferta : item.product_name,
-                                        mercado,
-                                        qtd,
-                                        precoUnit: precoEfetivo,
-                                        subtotal: sub,
-                                        ehOferta: !!oferta
-                                    });
-                                }
-                            }
-                        }
-
-                        if (oferta) {
-                            const subOferta = oferta.preco * qtd;
-                            somaOfertas += subOferta;
-                            if (precoRefLista > 0) somaReferenciaOfertas += precoRefLista * qtd;
-                            const normInfo = calcularPrecoNormalizado(oferta.nomeOferta || item.product_name, oferta.preco, prod && prod.peso_por_unidade, prod && prod.unit);
-                            const termometro = calcularTermometro(prod, oferta.preco);
-                            itensEmOferta.push({
-                                id: item.id,
-                                prodId: prod ? prod.id : '',
-                                nomeLista: item.product_name,
-                                nomeOferta: oferta.nomeOferta,
-                                marca: oferta.marca,
-                                qtd,
-                                precoOferta: oferta.preco,
-                                precoBase: precoRefLista,
-                                subtotal: subOferta,
-                                normInfo,
-                                termometro,
-                                link: oferta.link
-                            });
-                        } else {
-                            if (baseInfo.preco <= 0) itensSemPrecoBase++;
-                            const subBase = baseInfo.preco * qtd;
-                            somaBase += subBase;
-                            itensPadrao.push({
-                                id: item.id,
-                                nomeLista: item.product_name,
-                                qtd,
-                                precoBase: baseInfo.preco,
-                                origem: baseInfo.origem,
-                                dataNota: baseInfo.dataNota || '',
-                                subtotal: subBase
-                            });
-                        }
+                        const qtd = Number(item.quantity) > 0 ? Number(item.quantity) : 1;
+                        return { key: item.id, nome: item.product_name || (prod && prod.name) || '', qtd, prod, precoPadrao: Number(item.default_price) || 0 };
                     });
+                }
+                return produtos.map(p => ({ key: p.id, nome: p.name, qtd: 1, prod: p, precoPadrao: 0 }));
+            }, [escopoEfetivo, pendentes, produtos]);
 
-                    const totalEstimado = Number((apenasOfertas ? somaOfertas : (somaOfertas + somaBase)).toFixed(2));
-                    const economiaReal = Number(Math.max(0, somaReferenciaOfertas - somaOfertas).toFixed(2));
+            const precoReferencia = (it) => {
+                if (it.precoPadrao > 0) return it.precoPadrao;
+                if (it.prod && Number(it.prod.default_price) > 0) return Number(it.prod.default_price);
+                if (it.prod) {
+                    const ps = historicoPrecos.filter(h => !h.from_site && h.product_id === it.prod.id && Number(h.price) > 0).map(h => Number(h.price));
+                    if (ps.length) return ps.reduce((a, b) => a + b, 0) / ps.length;
+                }
+                return 0;
+            };
 
+            const calcularTermometro = (prod, precoAtual) => {
+                if (!prod || !(precoAtual > 0)) return null;
+                const ps = historicoPrecos.filter(h => h.product_id === prod.id && Number(h.price) > 0).map(h => Number(h.price));
+                if (ps.length === 0) return null;
+                const min = Math.min(...ps), max = Math.max(...ps);
+                const avg = ps.reduce((a, b) => a + b, 0) / ps.length;
+                if (precoAtual <= min * 1.02) return { emoji: '🟢', cls: 'bg-emerald-100 text-emerald-800', label: 'No menor preço histórico', min, avg, max, count: ps.length };
+                if (precoAtual <= avg * 1.02) return { emoji: '🟡', cls: 'bg-amber-100 text-amber-800', label: 'Na média ou abaixo', min, avg, max, count: ps.length };
+                return { emoji: '🔴', cls: 'bg-rose-100 text-rose-700', label: 'Acima da média histórica', min, avg, max, count: ps.length };
+            };
+
+            const analise = useMemo(() => {
+                const porMercado = new Map(mercados.map(m => [normalizar(m), []]));
+                ofertasVigentes.forEach(o => { const k = normalizar(o.mercado); if (porMercado.has(k)) porMercado.get(k).push(o); });
+                const histPorMercado = new Map();
+                ofertasHist.forEach(h => {
+                    const k = normalizar(h.source);
+                    if (!histPorMercado.has(k)) histPorMercado.set(k, []);
+                    histPorMercado.get(k).push(h);
+                });
+
+                const melhorOferta = (it, mercado) => {
+                    const mk = normalizar(mercado);
+                    const cands = [];
+                    (porMercado.get(mk) || []).forEach(o => {
+                        const preco = Number(o.preco);
+                        if (!(preco > 0)) return;
+                        let score = 0;
+                        if (it.prod && (o.id_item_estoque === it.prod.id || (o.prod && o.prod.id === it.prod.id))) score = 2;
+                        else {
+                            score = pontuarMatchOferta(it.nome, o.produto);
+                            if (it.prod && it.prod.name && it.prod.name !== it.nome) score = Math.max(score, pontuarMatchOferta(it.prod.name, o.produto));
+                        }
+                        if (score > 0) cands.push({ score, preco, nome: o.produto, marca: o.marca || (it.prod && it.prod.brand) || '', link: o.link || LINKS_MERCADOS[mercado] || '' });
+                    });
+                    if (it.prod) {
+                        (histPorMercado.get(mk) || []).forEach(h => {
+                            if (h.product_id !== it.prod.id) return;
+                            cands.push({ score: 2, preco: Number(h.price), nome: h.product_name || it.prod.name, marca: h.brand || it.prod.brand || '', link: h.link || LINKS_MERCADOS[mercado] || '' });
+                        });
+                    }
+                    if (cands.length === 0) return null;
+                    const faixa = s => Math.round(s * 5) / 5;
+                    cands.sort((a, b) => (faixa(b.score) - faixa(a.score)) || (a.preco - b.preco));
+                    return cands[0];
+                };
+
+                const linhas = itens.map(it => {
+                    const ref = precoReferencia(it);
+                    const precos = {};
+                    mercados.forEach(m => { const of = melhorOferta(it, m); if (of) precos[m] = of; });
+                    const valores = Object.values(precos).map(o => o.preco);
+                    const menor = valores.length ? Math.min(...valores) : 0;
+                    return { ...it, ref, precos, menor, qtdMercados: valores.length };
+                });
+
+                const cards = mercados.map(mercado => {
+                    const itensEmOferta = [];
+                    let soma = 0, economia = 0;
+                    linhas.forEach(l => {
+                        const of = l.precos[mercado];
+                        if (!of) return;
+                        const subtotal = of.preco * l.qtd;
+                        const eco = l.ref > of.preco ? (l.ref - of.preco) * l.qtd : 0;
+                        soma += subtotal;
+                        economia += eco;
+                        itensEmOferta.push({
+                            key: l.key, nome: l.nome, qtd: l.qtd, oferta: of, subtotal, economia: eco,
+                            maisBarato: l.qtdMercados > 1 && of.preco <= l.menor,
+                            normInfo: calcularPrecoNormalizado(of.nome || l.nome, of.preco, l.prod && l.prod.peso_por_unidade, l.prod && l.prod.unit),
+                            termometro: calcularTermometro(l.prod, of.preco)
+                        });
+                    });
+                    const totalOfertasMercado = (porMercado.get(normalizar(mercado)) || []).length + (histPorMercado.get(normalizar(mercado)) || []).length;
                     return {
                         mercado,
                         linkMercado: LINKS_MERCADOS[mercado] || '',
-                        totalItensLista: pendentes.length,
-                        totalEmOferta: itensEmOferta.length,
-                        somaOfertas: Number(somaOfertas.toFixed(2)),
-                        somaBase: Number(somaBase.toFixed(2)),
-                        totalEstimado,
-                        economiaReal,
+                        qtd: itensEmOferta.length,
+                        maisBaratos: itensEmOferta.filter(i => i.maisBarato).length,
+                        soma: Number(soma.toFixed(2)),
+                        economia: Number(economia.toFixed(2)),
                         itensEmOferta,
-                        itensPadrao,
-                        itensSemPrecoBase
+                        temOfertasCarregadas: totalOfertasMercado > 0
                     };
                 });
 
-                cards.sort((a, b) => {
-                    if (apenasOfertas) {
-                        if (b.totalEmOferta !== a.totalEmOferta) return b.totalEmOferta - a.totalEmOferta;
-                        if (a.somaOfertas > 0 && b.somaOfertas > 0) return a.somaOfertas - b.somaOfertas;
-                        return 0;
-                    }
-                    if (a.totalEstimado > 0 && b.totalEstimado > 0) return a.totalEstimado - b.totalEstimado || b.totalEmOferta - a.totalEmOferta;
-                    return b.totalEmOferta - a.totalEmOferta;
-                });
+                cards.sort((a, b) => (b.qtd - a.qtd) || (b.economia - a.economia) || (b.maisBaratos - a.maisBaratos) || (a.soma - b.soma));
 
-                // Cenário compra dividida
+                const linhasComOferta = linhas.filter(l => l.qtdMercados > 0);
+                const linhasSemOferta = linhas.filter(l => l.qtdMercados === 0);
+
+                // Rota mais barata: cada item no mercado com menor preço de oferta
                 const grupos = {};
-                let totalDividido = 0;
-                melhorPorItem.forEach(m => {
-                    if (!grupos[m.mercado]) grupos[m.mercado] = [];
-                    grupos[m.mercado].push(m);
-                    totalDividido += m.subtotal;
+                let totalRota = 0;
+                linhasComOferta.forEach(l => {
+                    const [merc, of] = Object.entries(l.precos).sort((a, b) => a[1].preco - b[1].preco)[0];
+                    if (!grupos[merc]) grupos[merc] = { itens: [], total: 0 };
+                    const sub = of.preco * l.qtd;
+                    grupos[merc].itens.push({ key: l.key, nome: l.nome, qtd: l.qtd, subtotal: sub });
+                    grupos[merc].total += sub;
+                    totalRota += sub;
                 });
-                const melhorUnicoCard = cards.find(c => c.totalEstimado > 0) || cards[0];
-                const melhorUnicoTotal = melhorUnicoCard ? melhorUnicoCard.totalEstimado : 0;
-                const economiaDivisao = Number(Math.max(0, melhorUnicoTotal - totalDividido).toFixed(2));
+                const vencedor = cards[0] && cards[0].qtd > 0 ? cards[0] : null;
+                let economiaExtraRota = 0;
+                if (vencedor) {
+                    linhasComOferta.forEach(l => {
+                        const ofV = l.precos[vencedor.mercado];
+                        if (ofV) economiaExtraRota += (ofV.preco - l.menor) * l.qtd;
+                    });
+                }
 
                 return {
                     cards,
-                    split: {
-                        grupos,
-                        qtdMercados: Object.keys(grupos).length,
-                        totalDividido: Number(totalDividido.toFixed(2)),
-                        melhorUnicoTotal,
-                        melhorUnicoNome: melhorUnicoCard ? melhorUnicoCard.mercado : '',
-                        economiaDivisao
-                    }
+                    vencedor,
+                    linhasComOferta,
+                    linhasSemOferta,
+                    rota: { grupos, total: Number(totalRota.toFixed(2)), qtdMercados: Object.keys(grupos).length, economiaExtra: Number(economiaExtraRota.toFixed(2)) },
+                    mercadosSemDados: cards.filter(c => !c.temOfertasCarregadas).map(c => c.mercado),
+                    semNenhumaOferta: ofertasVigentes.length === 0 && ofertasHist.length === 0
                 };
-            }, [pendentes, mercados, produtos, historicoPrecos, ofertasSiteAtivas, apenasOfertas]);
+            }, [itens, mercados, ofertasVigentes, ofertasHist, historicoPrecos]);
 
-            const vencedor = resultado.cards.find(r => r.totalEstimado > 0 || r.totalEmOferta > 0) || resultado.cards[0];
-
-            const rotuloOrigem = (origem, dataNota) => {
-                if (origem === 'nota_mercado') return `🧾 Nota (${dataNota ? dataNota.slice(5) : 'recente'})`;
-                if (origem === 'media_notas') return '📊 Média notas';
-                if (origem === 'padrao') return '📌 Padrão';
-                return '⚠️ Sem preço';
-            };
+            const cardsComDados = analise.cards.filter(c => c.temOfertasCarregadas);
+            const mercadosTabela = cardsComDados.map(c => c.mercado);
+            const nomeCurto = (m) => String(m || '').replace(/^Supermercado\s+/i, '');
 
             return (
                 <div className="space-y-6">
@@ -2334,7 +2286,7 @@
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                             <div>
                                 <h2 className="text-lg font-bold text-slate-800">⚖️ Onde compensa mais comprar hoje</h2>
-                                <p className="text-xs text-slate-500">Cruza {pendentes.length} item(ns) pendente(s) com ofertas reais + último preço pago em nota fiscal por mercado.</p>
+                                <p className="text-xs text-slate-500">Mostra qual supermercado tem mais dos seus produtos em oferta agora.</p>
                             </div>
                             <div className="flex flex-wrap gap-2">
                                 {onUploadNF && (
@@ -2349,229 +2301,231 @@
                             </div>
                         </div>
 
-                        {/* Toggle Apenas Ofertas Reais */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                            <span className="text-[11px] font-bold text-slate-500">Comparar:</span>
                             <button
-                                onClick={() => setApenasOfertas(v => !v)}
-                                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 border ${apenasOfertas ? 'bg-violet-700 text-white border-violet-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`}
+                                onClick={() => setEscopo('lista')}
+                                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition border ${escopoEfetivo === 'lista' ? 'bg-violet-700 text-white border-violet-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`}
                             >
-                                <Icon name="tag" className="w-3.5 h-3.5" />
-                                <span>Apenas Ofertas Reais {apenasOfertas ? '(ATIVO)' : ''}</span>
+                                🛒 Minha lista ({pendentes.length})
                             </button>
-                            <span className="text-[11px] text-slate-500">
-                                {apenasOfertas
-                                    ? 'Ignorando itens sem promoção para eliminar distorção de preços base.'
-                                    : 'Usando ofertas ativas + último histórico real de nota fiscal por mercado.'}
-                            </span>
+                            <button
+                                onClick={() => setEscopo('produtos')}
+                                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition border ${escopoEfetivo === 'produtos' ? 'bg-violet-700 text-white border-violet-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`}
+                            >
+                                📦 Todos os meus produtos ({produtos.length})
+                            </button>
                         </div>
                     </div>
 
-                    {pendentes.length === 0 ? (
+                    {analise.semNenhumaOferta && (
+                        <div className="bg-amber-50 border border-amber-200 rounded-3xl p-5 space-y-2">
+                            <p className="text-sm font-bold text-amber-800">Nenhuma oferta carregada ainda.</p>
+                            <p className="text-xs text-amber-700">As ofertas vêm do arquivo do coletor (./dados/ofertas.csv) ou do link CSV configurado na aba Sites dos Mercados.</p>
+                            <button onClick={() => setAbaAtiva('monitor')} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Abrir Sites dos Mercados</button>
+                        </div>
+                    )}
+
+                    {itens.length === 0 ? (
                         <div className="bg-white rounded-3xl p-8 text-center border border-slate-200 space-y-3">
-                            <p className="text-sm font-bold text-slate-700">Sua lista de compras está vazia!</p>
-                            <p className="text-xs text-slate-500">Adicione itens na aba Lista de Compras para calcular onde sai mais barato comprar.</p>
-                            <button onClick={() => setAbaAtiva('lista')} className="bg-violet-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Ir para Lista de Compras</button>
+                            <p className="text-sm font-bold text-slate-700">{escopoEfetivo === 'lista' ? 'Sua lista de compras está vazia!' : 'Nenhum produto cadastrado ainda.'}</p>
+                            <p className="text-xs text-slate-500">{escopoEfetivo === 'lista' ? 'Adicione itens na Lista de Compras ou compare todos os seus produtos cadastrados.' : 'Cadastre produtos no estoque para comparar com as ofertas.'}</p>
+                            {escopoEfetivo === 'lista' && produtos.length > 0 ? (
+                                <button onClick={() => setEscopo('produtos')} className="bg-violet-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Comparar todos os meus produtos</button>
+                            ) : (
+                                <button onClick={() => setAbaAtiva('lista')} className="bg-violet-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Ir para Lista de Compras</button>
+                            )}
                         </div>
                     ) : (
                         <>
-                            {vencedor && (
+                            {analise.vencedor ? (
                                 <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                                     <div>
-                                        <span className="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">
-                                            🏆 Melhor opção {apenasOfertas ? '(em ofertas)' : 'hoje'}
-                                        </span>
-                                        <h3 className="text-xl font-bold mt-2">{vencedor.mercado}</h3>
+                                        <span className="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">🏆 Mais produtos seus em oferta</span>
+                                        <h3 className="text-xl font-bold mt-2">{analise.vencedor.mercado}</h3>
                                         <p className="text-xs text-emerald-100 mt-0.5">
-                                            {vencedor.totalEmOferta} de {vencedor.totalItensLista} itens em oferta real
-                                            {vencedor.economiaReal > 0 ? ` • Economia real nas ofertas: R$ ${dinheiro(vencedor.economiaReal)}` : ''}
+                                            {analise.vencedor.qtd} de {itens.length} {escopoEfetivo === 'lista' ? 'itens da lista' : 'produtos'} em oferta
+                                            {analise.vencedor.economia > 0 ? ` • Economia estimada: R$ ${dinheiro(analise.vencedor.economia)}` : ''}
                                         </p>
                                     </div>
                                     <div className="text-left sm:text-right bg-black/15 px-4 py-3 rounded-2xl">
-                                        <p className="text-[11px] text-emerald-100">{apenasOfertas ? 'Total das ofertas' : 'Total estimado'}</p>
-                                        <p className="text-2xl font-bold">R$ {dinheiro(vencedor.totalEstimado)}</p>
+                                        <p className="text-[11px] text-emerald-100">Total desses itens em oferta</p>
+                                        <p className="text-2xl font-bold">R$ {dinheiro(analise.vencedor.soma)}</p>
                                     </div>
+                                </div>
+                            ) : !analise.semNenhumaOferta && (
+                                <div className="bg-white rounded-3xl p-6 text-center border border-slate-200 space-y-1">
+                                    <p className="text-sm font-bold text-slate-700">Nenhum dos seus {escopoEfetivo === 'lista' ? 'itens da lista' : 'produtos'} está em oferta hoje.</p>
+                                    <p className="text-xs text-slate-500">{escopoEfetivo === 'lista' && produtos.length > 0 ? 'Tente comparar "Todos os meus produtos".' : 'Volte depois da próxima coleta de ofertas.'}</p>
                                 </div>
                             )}
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {resultado.cards.map((card, idx) => {
-                                    const ehMelhor = idx === 0 && (card.totalEstimado > 0 || card.totalEmOferta > 0);
-                                    const pctOferta = Math.round((card.totalEmOferta / Math.max(card.totalItensLista, 1)) * 100);
-                                    return (
-                                        <div key={card.mercado} className={`bg-white rounded-3xl p-5 shadow-sm border-2 flex flex-col justify-between space-y-4 ${ehMelhor ? 'border-emerald-500 ring-2 ring-emerald-100' : 'border-slate-200'}`}>
-                                            <div className="space-y-3">
-                                                <div className="flex justify-between items-start gap-2">
-                                                    <div>
-                                                        {ehMelhor && <span className="inline-block mb-1 text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">🏆 Mais Econômico</span>}
-                                                        <h3 className="text-base font-bold text-slate-800">{card.mercado}</h3>
-                                                    </div>
-                                                    {card.linkMercado && (
-                                                        <a href={card.linkMercado} target="_blank" rel="noopener noreferrer" className="text-[11px] text-violet-700 font-bold hover:underline flex items-center gap-1">
-                                                            <span>Site</span>
-                                                            <Icon name="external-link" className="w-3 h-3" />
-                                                        </a>
-                                                    )}
-                                                </div>
-
-                                                {/* Métricas separadas (a) Qtd em oferta real, (b) Economia real, (c) Total estimado */}
-                                                <div className="grid grid-cols-3 gap-2">
-                                                    <div className="bg-violet-50/70 border border-violet-100 p-2.5 rounded-2xl">
-                                                        <p className="text-[10px] text-slate-500 font-semibold">Em oferta real</p>
-                                                        <p className="text-xs sm:text-sm font-bold text-violet-800">{card.totalEmOferta}/{card.totalItensLista} ({pctOferta}%)</p>
-                                                    </div>
-                                                    <div className="bg-emerald-50/70 border border-emerald-100 p-2.5 rounded-2xl">
-                                                        <p className="text-[10px] text-slate-500 font-semibold">Economia ofertas</p>
-                                                        <p className="text-xs sm:text-sm font-bold text-emerald-700">R$ {dinheiro(card.economiaReal)}</p>
-                                                    </div>
-                                                    <div className={`${ehMelhor ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'} border p-2.5 rounded-2xl`}>
-                                                        <p className="text-[10px] text-slate-500 font-semibold">{apenasOfertas ? 'Total ofertas' : 'Total estimado'}</p>
-                                                        <p className={`text-xs sm:text-sm font-bold ${ehMelhor ? 'text-emerald-800' : 'text-slate-800'}`}>R$ {dinheiro(card.totalEstimado)}</p>
-                                                    </div>
-                                                </div>
-
-                                                {!apenasOfertas && (
-                                                    <div className="text-[11px] text-slate-500 flex flex-wrap gap-x-3 gap-y-1">
-                                                        <span>🏷️ Ofertas: <strong>R$ {dinheiro(card.somaOfertas)}</strong></span>
-                                                        <span>🧾/📌 Base: <strong>R$ {dinheiro(card.somaBase)}</strong></span>
-                                                        {card.itensSemPrecoBase > 0 && (
-                                                            <span className="text-amber-700 font-semibold">⚠️ {card.itensSemPrecoBase} sem histórico</span>
-                                                        )}
-                                                    </div>
-                                                )}
-
-                                                <div className="space-y-1.5 pt-2 border-t">
-                                                    <p className="text-xs font-bold text-slate-700">Itens em oferta neste mercado ({card.itensEmOferta.length}):</p>
-                                                    {card.itensEmOferta.length > 0 ? (
-                                                        <div className="space-y-1.5 max-h-56 overflow-y-auto">
-                                                            {card.itensEmOferta.map(it => {
-                                                                const tid = `${card.mercado}|${it.id}`;
-                                                                const termoAberto = !!termometrosAbertos[tid];
-                                                                return (
-                                                                    <div key={it.id} className="p-2.5 bg-emerald-50/60 border border-emerald-100 rounded-xl text-xs space-y-1">
-                                                                        <div className="flex justify-between items-center gap-2">
-                                                                            <div className="min-w-0">
-                                                                                <p className="font-bold text-slate-800 truncate">{it.qtd}x {it.nomeOferta}</p>
-                                                                                <p className="text-[10px] text-slate-500 flex flex-wrap items-center gap-1.5">
-                                                                                    <span>Un: R$ {dinheiro(it.precoOferta)}</span>
-                                                                                    {it.normInfo && <span className="bg-white border border-emerald-200 text-emerald-800 px-1.5 py-0.5 rounded font-semibold">{it.normInfo.texto}</span>}
-                                                                                    {it.marca && <span>• {it.marca}</span>}
-                                                                                </p>
-                                                                            </div>
-                                                                            <div className="text-right shrink-0">
-                                                                                <span className="font-bold text-emerald-700 block">R$ {dinheiro(it.subtotal)}</span>
-                                                                                <div className="flex items-center justify-end gap-1.5">
-                                                                                    {it.termometro && (
-                                                                                        <button
-                                                                                            type="button"
-                                                                                            onClick={() => setTermometrosAbertos(prev => ({ ...prev, [tid]: !prev[tid] }))}
-                                                                                            className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${it.termometro.cls}`}
-                                                                                            title="Ver termômetro de preço histórico"
-                                                                                        >
-                                                                                            {it.termometro.emoji} Termômetro
-                                                                                        </button>
-                                                                                    )}
-                                                                                    {it.link && (
-                                                                                        <a href={it.link} target="_blank" rel="noopener noreferrer" className="text-[10px] text-violet-700 font-bold hover:underline">Fonte ↗</a>
-                                                                                    )}
+                            {/* Ranking de mercados */}
+                            {cardsComDados.length > 0 && (
+                                <div className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+                                    <h3 className="text-sm font-bold text-slate-800">📊 Ranking: seus produtos em oferta por mercado</h3>
+                                    <div className="space-y-2">
+                                        {cardsComDados.map((card, idx) => {
+                                            const pct = Math.round((card.qtd / Math.max(itens.length, 1)) * 100);
+                                            const aberto = mercadoAberto === card.mercado;
+                                            const ehMelhor = idx === 0 && card.qtd > 0;
+                                            return (
+                                                <div key={card.mercado} className={`rounded-2xl border-2 ${ehMelhor ? 'border-emerald-500 ring-2 ring-emerald-100' : 'border-slate-200'}`}>
+                                                    <button type="button" onClick={() => setMercadoAberto(aberto ? null : card.mercado)} className="w-full text-left p-3 space-y-2">
+                                                        <div className="flex justify-between items-center gap-2">
+                                                            <div className="min-w-0">
+                                                                <p className="text-sm font-bold text-slate-800 truncate">{idx + 1}º {card.mercado}</p>
+                                                                <p className="text-[11px] text-slate-500">
+                                                                    {card.qtd} em oferta ({pct}%)
+                                                                    {card.maisBaratos > 0 ? ` • ${card.maisBaratos} com o menor preço` : ''}
+                                                                    {card.economia > 0 ? ` • economia R$ ${dinheiro(card.economia)}` : ''}
+                                                                </p>
+                                                            </div>
+                                                            <div className="text-right shrink-0">
+                                                                <p className="text-sm font-bold text-emerald-700">R$ {dinheiro(card.soma)}</p>
+                                                                <p className="text-[10px] text-violet-700 font-bold">{aberto ? 'Ocultar ▲' : 'Ver itens ▼'}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                                            <div className={`h-full ${ehMelhor ? 'bg-emerald-500' : 'bg-violet-400'}`} style={{ width: `${pct}%` }}></div>
+                                                        </div>
+                                                    </button>
+                                                    {aberto && (
+                                                        <div className="px-3 pb-3 space-y-1.5 border-t border-slate-100 pt-2">
+                                                            {card.linkMercado && (
+                                                                <a href={card.linkMercado} target="_blank" rel="noopener noreferrer" className="text-[11px] text-violet-700 font-bold hover:underline inline-flex items-center gap-1">
+                                                                    <span>Ver ofertas no site</span>
+                                                                    <Icon name="external-link" className="w-3 h-3" />
+                                                                </a>
+                                                            )}
+                                                            {card.itensEmOferta.length === 0 ? (
+                                                                <p className="text-[11px] text-slate-400 italic">Nenhum dos seus produtos em oferta aqui hoje.</p>
+                                                            ) : (
+                                                                <div className="space-y-1.5 max-h-72 overflow-y-auto">
+                                                                    {card.itensEmOferta.map(it => {
+                                                                        const tid = `${card.mercado}|${it.key}`;
+                                                                        const termoAberto = !!termometrosAbertos[tid];
+                                                                        return (
+                                                                            <div key={it.key} className="p-2.5 bg-emerald-50/60 border border-emerald-100 rounded-xl text-xs space-y-1">
+                                                                                <div className="flex justify-between items-center gap-2">
+                                                                                    <div className="min-w-0">
+                                                                                        <p className="font-bold text-slate-800 truncate">{it.qtd}x {it.nome} {it.maisBarato && <span className="text-[10px] bg-emerald-600 text-white px-1.5 py-0.5 rounded ml-1">menor preço</span>}</p>
+                                                                                        <p className="text-[10px] text-slate-500 truncate">🏷️ {it.oferta.nome}</p>
+                                                                                        <p className="text-[10px] text-slate-500 flex flex-wrap items-center gap-1.5">
+                                                                                            <span>Un: R$ {dinheiro(it.oferta.preco)}</span>
+                                                                                            {it.normInfo && <span className="bg-white border border-emerald-200 text-emerald-800 px-1.5 py-0.5 rounded font-semibold">{it.normInfo.texto}</span>}
+                                                                                            {it.oferta.marca && <span>• {it.oferta.marca}</span>}
+                                                                                            {it.economia > 0 && <span className="text-emerald-700 font-semibold">• economiza R$ {dinheiro(it.economia)}</span>}
+                                                                                        </p>
+                                                                                    </div>
+                                                                                    <div className="text-right shrink-0">
+                                                                                        <span className="font-bold text-emerald-700 block">R$ {dinheiro(it.subtotal)}</span>
+                                                                                        <div className="flex items-center justify-end gap-1.5">
+                                                                                            {it.termometro && (
+                                                                                                <button type="button" onClick={() => setTermometrosAbertos(prev => ({ ...prev, [tid]: !prev[tid] }))} className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${it.termometro.cls}`} title="Ver termômetro de preço histórico">
+                                                                                                    {it.termometro.emoji} Termômetro
+                                                                                                </button>
+                                                                                            )}
+                                                                                            {it.oferta.link && <a href={it.oferta.link} target="_blank" rel="noopener noreferrer" className="text-[10px] text-violet-700 font-bold hover:underline">Fonte ↗</a>}
+                                                                                        </div>
+                                                                                    </div>
                                                                                 </div>
+                                                                                {termoAberto && it.termometro && (
+                                                                                    <div className="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[10px] text-slate-600 flex flex-wrap justify-between gap-2">
+                                                                                        <span className="font-bold">{it.termometro.emoji} {it.termometro.label}</span>
+                                                                                        <span>Mín: R$ {dinheiro(it.termometro.min)} • Méd: R$ {dinheiro(it.termometro.avg)} • Máx: R$ {dinheiro(it.termometro.max)} ({it.termometro.count} reg.)</span>
+                                                                                    </div>
+                                                                                )}
                                                                             </div>
-                                                                        </div>
-                                                                        {termoAberto && it.termometro && (
-                                                                            <div className="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[10px] text-slate-600 flex flex-wrap justify-between gap-2">
-                                                                                <span className="font-bold">{it.termometro.emoji} {it.termometro.label}</span>
-                                                                                <span>Mín: R$ {dinheiro(it.termometro.min)} • Méd: R$ {dinheiro(it.termometro.avg)} • Máx: R$ {dinheiro(it.termometro.max)} ({it.termometro.count} reg.)</span>
-                                                                            </div>
-                                                                        )}
-                                                                    </div>
-                                                                );
-                                                            })}
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                            )}
                                                         </div>
-                                                    ) : (
-                                                        <p className="text-[11px] text-slate-400 italic">Nenhum item da sua lista em oferta aqui hoje.</p>
                                                     )}
                                                 </div>
+                                            );
+                                        })}
+                                    </div>
+                                    {analise.mercadosSemDados.length > 0 && (
+                                        <p className="text-[11px] text-slate-400">Sem ofertas coletadas hoje: {analise.mercadosSemDados.map(nomeCurto).join(', ')}.</p>
+                                    )}
+                                </div>
+                            )}
 
-                                                {!apenasOfertas && card.itensPadrao.length > 0 && (
-                                                    <details className="text-xs">
-                                                        <summary className="cursor-pointer text-[11px] font-bold text-slate-500 hover:text-violet-700">
-                                                            Ver {card.itensPadrao.length} item(ns) sem oferta ativa (base nota/padrão)
-                                                        </summary>
-                                                        <div className="space-y-1 mt-2 max-h-36 overflow-y-auto">
-                                                            {card.itensPadrao.map(it => (
-                                                                <div key={it.id} className="flex justify-between items-center px-2.5 py-1.5 bg-slate-50 rounded-lg text-[11px] gap-2">
-                                                                    <span className="text-slate-700 truncate flex-1">{it.qtd}x {it.nomeLista}</span>
-                                                                    <span className="text-[10px] text-slate-400 shrink-0">{rotuloOrigem(it.origem, it.dataNota)}</span>
-                                                                    <span className={`font-semibold shrink-0 ${it.precoBase > 0 ? 'text-slate-700' : 'text-amber-600'}`}>
-                                                                        {it.precoBase > 0 ? `R$ ${dinheiro(it.subtotal)}` : 'Sem preço'}
-                                                                    </span>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </details>
-                                                )}
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                            {/* Comparação item a item */}
+                            {analise.linhasComOferta.length > 0 && mercadosTabela.length > 0 && (
+                                <div className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+                                    <h3 className="text-sm font-bold text-slate-800">🔎 Preço de oferta item a item</h3>
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-xs">
+                                            <thead>
+                                                <tr className="text-left text-slate-500 border-b">
+                                                    <th className="py-2 pr-3 font-semibold">Produto</th>
+                                                    {mercadosTabela.map(m => <th key={m} className="py-2 px-2 font-semibold text-right whitespace-nowrap">{nomeCurto(m)}</th>)}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {analise.linhasComOferta.map(l => (
+                                                    <tr key={l.key} className="border-b border-slate-100">
+                                                        <td className="py-2 pr-3 text-slate-700 font-semibold">{l.qtd > 1 ? `${l.qtd}x ` : ''}{l.nome}</td>
+                                                        {mercadosTabela.map(m => {
+                                                            const of = l.precos[m];
+                                                            const melhor = of && l.qtdMercados > 1 && of.preco <= l.menor;
+                                                            return (
+                                                                <td key={m} className="py-2 px-2 text-right whitespace-nowrap" title={of ? of.nome : ''}>
+                                                                    {of ? <span className={`font-bold px-1.5 py-0.5 rounded ${melhor ? 'bg-emerald-100 text-emerald-800' : 'text-slate-700'}`}>R$ {dinheiro(of.preco)}</span> : <span className="text-slate-300">—</span>}
+                                                                </td>
+                                                            );
+                                                        })}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <p className="text-[10px] text-slate-400">Verde = menor preço entre os mercados. Passe o mouse no preço para ver o nome da oferta.</p>
+                                </div>
+                            )}
 
-                            {/* Cenário Mercado Único vs. Compra Dividida (Recolhível) */}
-                            {resultado.split && (
+                            {/* Rota mais barata */}
+                            {analise.rota.qtdMercados > 1 && (
                                 <details className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
                                     <summary className="cursor-pointer flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-slate-800">
-                                        <span>🛣️ Cenário: Mercado Único vs. Compra Dividida</span>
-                                        {resultado.split.economiaDivisao >= economiaMinDivisao && resultado.split.qtdMercados > 1 ? (
-                                            <span className="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
-                                                Compensa dividir! Economia de R$ {dinheiro(resultado.split.economiaDivisao)}
-                                            </span>
-                                        ) : (
-                                            <span className="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full">
-                                                Melhor ficar em mercado único
-                                            </span>
+                                        <span>🛣️ Rota mais barata (dividindo entre mercados)</span>
+                                        {analise.rota.economiaExtra > 0 && (
+                                            <span className="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">+R$ {dinheiro(analise.rota.economiaExtra)} vs. só {nomeCurto(analise.vencedor && analise.vencedor.mercado)}</span>
                                         )}
                                     </summary>
-
-                                    <div className="mt-4 pt-4 border-t border-slate-100 space-y-4">
-                                        <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-2xl text-xs">
-                                            <div className="space-y-0.5">
-                                                <p className="font-bold text-slate-700">
-                                                    Mercado único ({resultado.split.melhorUnicoNome}): R$ {dinheiro(resultado.split.melhorUnicoTotal)} • Dividida: R$ {dinheiro(resultado.split.totalDividido)}
-                                                </p>
-                                                <p className="text-[11px] text-slate-500">
-                                                    {resultado.split.economiaDivisao >= economiaMinDivisao && resultado.split.qtdMercados > 1
-                                                        ? `Rota otimizada gera R$ ${dinheiro(resultado.split.economiaDivisao)} de economia extra (acima do seu mínimo de R$ ${dinheiro(economiaMinDivisao)}).`
-                                                        : `Economia de R$ ${dinheiro(resultado.split.economiaDivisao)} está abaixo do seu filtro mínimo (R$ ${dinheiro(economiaMinDivisao)}) para deslocamento.`}
-                                                </p>
-                                            </div>
-                                            <label className="flex items-center gap-2 text-[11px] font-bold text-slate-600">
-                                                <span>Economia mín. R$:</span>
-                                                <input
-                                                    type="number"
-                                                    min="0"
-                                                    step="1"
-                                                    value={economiaMinDivisao}
-                                                    onChange={e => setEconomiaMinDivisao(Math.max(0, Number(e.target.value) || 0))}
-                                                    className="w-16 border rounded-xl px-2 py-1 text-center bg-white"
-                                                />
-                                            </label>
+                                    <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">
+                                        <p className="text-[11px] text-slate-500">Cada item no mercado onde a oferta está mais barata. Total: <strong>R$ {dinheiro(analise.rota.total)}</strong>.</p>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                            {Object.entries(analise.rota.grupos).map(([merc, g]) => (
+                                                <div key={merc} className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
+                                                    <p className="text-xs font-bold text-violet-800">🛒 {merc} ({g.itens.length} item(ns) • R$ {dinheiro(g.total)})</p>
+                                                    {g.itens.map(it => (
+                                                        <div key={it.key} className="flex justify-between text-[11px] text-slate-600">
+                                                            <span className="truncate">{it.qtd}x {it.nome}</span>
+                                                            <span className="font-semibold text-slate-800 ml-2">R$ {dinheiro(it.subtotal)}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ))}
                                         </div>
-
-                                        {resultado.split.qtdMercados > 0 && (
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                {Object.entries(resultado.split.grupos).map(([merc, lista]) => (
-                                                    <div key={merc} className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
-                                                        <p className="text-xs font-bold text-violet-800">🛒 {merc} ({lista.length} item(ns))</p>
-                                                        {lista.map(it => (
-                                                            <div key={it.itemId} className="flex justify-between text-[11px] text-slate-600">
-                                                                <span className="truncate">{it.qtd}x {it.nome} {it.ehOferta ? '🏷️' : ''}</span>
-                                                                <span className="font-semibold text-slate-800 ml-2">R$ {dinheiro(it.subtotal)}</span>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
                                     </div>
+                                </details>
+                            )}
+
+                            {analise.linhasSemOferta.length > 0 && !analise.semNenhumaOferta && (
+                                <details className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 text-xs">
+                                    <summary className="cursor-pointer text-sm font-bold text-slate-600">
+                                        {analise.linhasSemOferta.length} {escopoEfetivo === 'lista' ? 'item(ns)' : 'produto(s)'} sem oferta em nenhum mercado
+                                    </summary>
+                                    <div className="flex flex-wrap gap-1.5 mt-3">
+                                        {analise.linhasSemOferta.map(l => (
+                                            <span key={l.key} className="bg-slate-100 text-slate-600 px-2 py-1 rounded-lg text-[11px]">{l.nome}</span>
+                                        ))}
+                                    </div>
+                                    <p className="text-[10px] text-slate-400 mt-2">Se algum desses aparece no tabloide com outro nome, use "Cruzar com IA" na aba Sites dos Mercados para vincular.</p>
                                 </details>
                             )}
                         </>
