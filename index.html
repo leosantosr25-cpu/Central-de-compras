@@ -284,15 +284,45 @@
     <script type="text/babel" src="./core/utils.jsx"></script>
     <script type="text/babel" src="./modulos/compras.jsx"></script>
     <script type="text/babel" src="./modulos/treinos.jsx"></script>
+    <script type="text/babel" src="./modulos/estudos/estudos_core.jsx"></script>
+    <script type="text/babel" src="./modulos/estudos/estudos_painel.jsx"></script>
+    <script type="text/babel" src="./modulos/estudos/estudos_academico.jsx"></script>
+    <script type="text/babel" src="./modulos/estudos/estudos_planejamento.jsx"></script>
+    <script type="text/babel" src="./modulos/estudos/estudos_recursos.jsx"></script>
+    <script type="text/babel" src="./modulos/estudos/estudos.jsx"></script>
 
     <script type="text/babel">
         const { useState, useEffect } = React;
-        const { CB, Icon, ModuloCompras, ModuloTreinos } = window;
+        const { CB, Icon, ModuloCompras, ModuloTreinos, ModuloEstudos } = window;
 
         const AREAS_HUB = [
             { id: 'compras', nome: 'Compras & Estoque', icone: 'shopping-bag' },
-            { id: 'treinos', nome: 'Treinos', icone: 'dumbbell' }
+            { id: 'treinos', nome: 'Treinos', icone: 'dumbbell' },
+            { id: 'estudos', nome: 'Estudos', icone: 'graduation-cap' }
         ];
+
+        function MiniTimerGlobal({ timerEstudo, onAbrirEstudos }) {
+            const [agora, setAgora] = useState(Date.now());
+            useEffect(() => {
+                if (!timerEstudo || !timerEstudo.rodando) return;
+                const id = setInterval(() => setAgora(Date.now()), 1000);
+                return () => clearInterval(id);
+            }, [timerEstudo && timerEstudo.rodando]);
+            if (!timerEstudo) return null;
+            const seg = (Number(timerEstudo.acumulado_seg) || 0) + (timerEstudo.rodando && timerEstudo.ultimo_inicio_ms ? Math.max(0, Math.floor((agora - timerEstudo.ultimo_inicio_ms) / 1000)) : 0);
+            const txt = window.EstudosCore ? window.EstudosCore.formatarCronometro(seg) : `${Math.floor(seg / 60)}m`;
+            return (
+                <button
+                    onClick={onAbrirEstudos}
+                    className="fixed bottom-20 md:bottom-6 right-4 z-50 neu-pill-lime px-4 py-2.5 rounded-full text-xs font-bold shadow-xl flex items-center gap-2"
+                    title="Voltar para o cronômetro de Estudos"
+                >
+                    <Icon name="clock" className="w-4 h-4" />
+                    <span className="font-mono">{txt}</span>
+                    <span className="hidden sm:inline max-w-[120px] truncate">• {timerEstudo.materia_nome || 'Estudo'}</span>
+                </button>
+            );
+        }
 
         function App() {
             const [user, setUser] = useState(null);
@@ -300,6 +330,7 @@
             const [erroLogin, setErroLogin] = useState('');
             const [toast, setToast] = useState(null);
             const [moduloAtivo, setModuloAtivo] = useState('compras');
+            const [timerEstudo, setTimerEstudo] = useState(null);
 
             const mostrarToast = (msg, tipo = 'sucesso') => {
                 setToast({ msg, tipo });
@@ -319,6 +350,24 @@
                     setAuthPronto(true);
                 });
             }, []);
+
+            // Persistência isolada por UID do cronômetro de estudos
+            useEffect(() => {
+                if (!user || !user.uid) { setTimerEstudo(null); return; }
+                try {
+                    const salvo = localStorage.getItem(`cc2_estudo_timer_${user.uid}`);
+                    setTimerEstudo(salvo ? JSON.parse(salvo) : null);
+                } catch (e) { setTimerEstudo(null); }
+            }, [user && user.uid]);
+
+            useEffect(() => {
+                if (!user || !user.uid) return;
+                try {
+                    const k = `cc2_estudo_timer_${user.uid}`;
+                    if (timerEstudo) localStorage.setItem(k, JSON.stringify(timerEstudo));
+                    else localStorage.removeItem(k);
+                } catch (e) {}
+            }, [timerEstudo, user && user.uid]);
 
             if (!authPronto) return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">Carregando...</div>;
 
@@ -347,7 +396,7 @@
                         </div>
                     )}
 
-                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos') ? 'md:pl-[264px]' : ''}>
+                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos' || moduloAtivo === 'estudos') ? 'md:pl-[264px]' : ''}>
                         <div className="max-w-6xl mx-auto px-4 md:px-7 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 whitespace-nowrap">Áreas:</span>
                             {AREAS_HUB.map(area => (
@@ -381,6 +430,22 @@
                             mostrarToast={mostrarToast}
                             executar={executar}
                             sair={sair}
+                        />
+                    )}
+                    {moduloAtivo === 'estudos' && (
+                        <ModuloEstudos
+                            user={user}
+                            mostrarToast={mostrarToast}
+                            executar={executar}
+                            sair={sair}
+                            timerEstudo={timerEstudo}
+                            setTimerEstudo={setTimerEstudo}
+                        />
+                    )}
+                    {moduloAtivo !== 'estudos' && (
+                        <MiniTimerGlobal
+                            timerEstudo={timerEstudo}
+                            onAbrirEstudos={() => setModuloAtivo('estudos')}
                         />
                     )}
                 </>
