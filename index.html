@@ -283,13 +283,15 @@
 
     <script type="text/babel" src="./core/utils.jsx"></script>
     <script type="text/babel" src="./modulos/compras.jsx"></script>
+    <script type="text/babel" src="./modulos/treinos.jsx"></script>
 
     <script type="text/babel">
         const { useState, useEffect } = React;
-        const { CB, Icon, ModuloCompras } = window;
+        const { CB, Icon, ModuloCompras, ModuloTreinos } = window;
 
         const AREAS_HUB = [
-            { id: 'compras', nome: 'Compras & Estoque', icone: 'shopping-bag' }
+            { id: 'compras', nome: 'Compras & Estoque', icone: 'shopping-bag' },
+            { id: 'treinos', nome: 'Treinos', icone: 'dumbbell' }
         ];
 
         function App() {
@@ -345,7 +347,7 @@
                         </div>
                     )}
 
-                    <div className={moduloAtivo === 'compras' ? 'md:pl-[264px]' : ''}>
+                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos') ? 'md:pl-[264px]' : ''}>
                         <div className="max-w-6xl mx-auto px-4 md:px-7 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 whitespace-nowrap">Áreas:</span>
                             {AREAS_HUB.map(area => (
@@ -367,6 +369,14 @@
 
                     {moduloAtivo === 'compras' && (
                         <ModuloCompras
+                            user={user}
+                            mostrarToast={mostrarToast}
+                            executar={executar}
+                            sair={sair}
+                        />
+                    )}
+                    {moduloAtivo === 'treinos' && (
+                        <ModuloTreinos
                             user={user}
                             mostrarToast={mostrarToast}
                             executar={executar}
