@@ -44,7 +44,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Bangers&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --neu-bg: #e3e8ed;
@@ -131,6 +131,139 @@
         /* Modais e pop-ups: cantos e sombras mais refinados */
         .fixed > .bg-white.rounded-3xl, form.bg-white.rounded-3xl {
             box-shadow: 0 24px 60px rgba(28, 40, 52, 0.28) !important;
+        }
+
+        /* ============================================================
+           TEMA COMIC / GRAPHIC NOVEL (ativo por e-mail)
+           ============================================================ */
+        body.tema-comic {
+            --ink: #15130f;
+            --graphite: #2b2822;
+            --paper: #efe4c8;
+            --sand: #dccaa0;
+            --bone: #fbf6e6;
+            --ochre: #d69a1b;
+            --blue: #2f6f9f;
+            --comic-bg-art: none;
+            font-family: 'Archivo', system-ui, sans-serif;
+            background-color: var(--paper) !important;
+            background-image:
+                radial-gradient(rgba(21, 19, 15, 0.22) 1px, transparent 1.4px),
+                radial-gradient(rgba(120, 90, 30, 0.1) 1px, transparent 1.4px) !important;
+            background-size: 9px 9px, 23px 23px !important;
+            background-position: 0 0, 4px 6px !important;
+            color: var(--ink) !important;
+        }
+        body.tema-comic::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: var(--comic-bg-art);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.15;
+            mix-blend-mode: multiply;
+        }
+        body.tema-comic #root {
+            position: relative;
+            z-index: 1;
+        }
+        body.tema-comic h1,
+        body.tema-comic h2,
+        body.tema-comic h3,
+        body.tema-comic .font-display {
+            font-family: 'Bangers', Impact, sans-serif !important;
+            letter-spacing: 0.03em;
+            font-weight: 400 !important;
+        }
+        body.tema-comic .neu-card,
+        body.tema-comic main .bg-white.rounded-3xl,
+        body.tema-comic main .bg-white.rounded-2xl,
+        body.tema-comic .fixed > .bg-white.rounded-3xl,
+        body.tema-comic form.bg-white.rounded-3xl {
+            background: var(--bone) !important;
+            border: 3px solid var(--ink) !important;
+            border-radius: 6px 3px 7px 2px / 3px 7px 3px 6px !important;
+            box-shadow: 5px 5px 0 var(--ink) !important;
+            color: var(--ink);
+        }
+        body.tema-comic main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        body.tema-comic main select,
+        body.tema-comic main textarea {
+            background: var(--bone) !important;
+            color: var(--ink) !important;
+            border: 2px solid var(--ink) !important;
+            border-radius: 2px 7px 3px 6px / 6px 3px 7px 2px !important;
+            box-shadow: 3px 3px 0 var(--ink) !important;
+        }
+        body.tema-comic main input:focus,
+        body.tema-comic main select:focus,
+        body.tema-comic main textarea:focus {
+            box-shadow: 3px 3px 0 var(--blue) !important;
+        }
+        body.tema-comic .neu-sidebar {
+            background: var(--graphite) !important;
+            color: var(--bone) !important;
+            border: 3px solid var(--ink) !important;
+            border-radius: 6px 3px 7px 2px / 3px 7px 3px 6px !important;
+            box-shadow: 6px 6px 0 var(--ink) !important;
+        }
+        body.tema-comic .neu-sidebar .text-slate-700,
+        body.tema-comic .neu-sidebar .text-slate-600,
+        body.tema-comic .neu-sidebar .text-slate-500,
+        body.tema-comic .neu-sidebar .text-slate-400 {
+            color: var(--sand) !important;
+        }
+        body.tema-comic .neu-sidebar .text-slate-800,
+        body.tema-comic .neu-sidebar h1,
+        body.tema-comic .neu-sidebar h2 {
+            color: var(--ochre) !important;
+        }
+        body.tema-comic .neu-banner {
+            background: var(--ochre) !important;
+            color: var(--ink) !important;
+            border: 3px solid var(--ink) !important;
+            border-radius: 6px 3px 7px 2px / 3px 7px 3px 6px !important;
+            box-shadow: 5px 5px 0 var(--ink) !important;
+        }
+        body.tema-comic .neu-banner * {
+            color: var(--ink) !important;
+        }
+        body.tema-comic .neu-icon-btn {
+            background: var(--bone) !important;
+            color: var(--ink) !important;
+            border: 2px solid var(--ink) !important;
+            border-radius: 4px !important;
+            box-shadow: 3px 3px 0 var(--ink) !important;
+        }
+        body.tema-comic .neu-icon-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--ink) !important;
+        }
+        body.tema-comic .neu-pill-lime,
+        body.tema-comic .neu-nav-active {
+            background: var(--ochre) !important;
+            color: var(--ink) !important;
+            border: 2px solid var(--ink) !important;
+            border-radius: 4px !important;
+            box-shadow: 3px 3px 0 var(--ink) !important;
+        }
+        body.tema-comic .neu-pill-accent {
+            background: var(--ink) !important;
+            color: var(--ochre) !important;
+            border: 2px solid var(--ink) !important;
+            border-radius: 4px !important;
+            box-shadow: 3px 3px 0 var(--ochre) !important;
+        }
+        body.tema-comic .neu-mobile-nav {
+            background: var(--graphite) !important;
+            color: var(--bone) !important;
+            border: 3px solid var(--ink) !important;
+            border-radius: 6px !important;
+            box-shadow: 4px 4px 0 var(--ink) !important;
         }
     </style>
 </head>
@@ -324,6 +457,25 @@
             );
         }
 
+        const TEMA_POR_EMAIL = {
+            'leosantos.r25@gmail.com': 'comic',
+        };
+
+        const ARTES_COMIC = [
+            { id: '', nome: 'Papel (Sem arte)', src: '' },
+            { id: 'central', nome: 'Central', src: 'art/central.png' },
+            { id: 'compras', nome: 'Compras', src: 'art/compras.png' },
+            { id: 'estudos', nome: 'Estudos', src: 'art/estudos.png' },
+            { id: 'treinos', nome: 'Treinos', src: 'art/treinos.png' },
+            { id: 'casa', nome: 'Casa', src: 'art/casa.png' },
+            { id: 'rotina', nome: 'Rotina', src: 'art/rotina.png' },
+            { id: 'financas', nome: 'Finanças', src: 'art/financas.png' },
+            { id: 'projetos', nome: 'Projetos', src: 'art/projetos.png' },
+            { id: 'desenvolvimento', nome: 'Desenv.', src: 'art/desenvolvimento.png' },
+            { id: 'lazer', nome: 'Lazer', src: 'art/lazer.png' },
+            { id: 'social', nome: 'Social', src: 'art/social.png' },
+        ];
+
         function App() {
             const [user, setUser] = useState(null);
             const [authPronto, setAuthPronto] = useState(false);
@@ -331,6 +483,11 @@
             const [toast, setToast] = useState(null);
             const [moduloAtivo, setModuloAtivo] = useState('compras');
             const [timerEstudo, setTimerEstudo] = useState(null);
+            const [arteFundo, setArteFundo] = useState('central');
+            const [seletorFundoAberto, setSeletorFundoAberto] = useState(false);
+
+            const temaAtivo = TEMA_POR_EMAIL[((user && user.email) || '').toLowerCase()] || 'padrao';
+            const isComic = temaAtivo === 'comic';
 
             const mostrarToast = (msg, tipo = 'sucesso') => {
                 setToast({ msg, tipo });
@@ -350,6 +507,32 @@
                     setAuthPronto(true);
                 });
             }, []);
+
+            // Persistência isolada por UID do tema e imagem de fundo
+            useEffect(() => {
+                document.body.classList.toggle('tema-comic', isComic);
+                return () => document.body.classList.remove('tema-comic');
+            }, [isComic]);
+
+            useEffect(() => {
+                if (!user || !user.uid) return;
+                try {
+                    const salvo = localStorage.getItem(`cc2_comic_bg_${user.uid}`);
+                    if (salvo !== null) setArteFundo(salvo);
+                } catch (e) {}
+            }, [user && user.uid]);
+
+            useEffect(() => {
+                if (!isComic) {
+                    document.body.style.setProperty('--comic-bg-art', 'none');
+                    return;
+                }
+                const item = ARTES_COMIC.find((a) => a.id === arteFundo);
+                document.body.style.setProperty('--comic-bg-art', item && item.src ? `url('${item.src}')` : 'none');
+                if (user && user.uid) {
+                    try { localStorage.setItem(`cc2_comic_bg_${user.uid}`, arteFundo); } catch (e) {}
+                }
+            }, [isComic, arteFundo, user && user.uid]);
 
             // Persistência isolada por UID do cronômetro de estudos
             useEffect(() => {
@@ -397,22 +580,65 @@
                     )}
 
                     <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos' || moduloAtivo === 'estudos') ? 'md:pl-[264px]' : ''}>
-                        <div className="max-w-6xl mx-auto px-4 md:px-7 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 whitespace-nowrap">Áreas:</span>
-                            {AREAS_HUB.map(area => (
-                                <button
-                                    key={area.id}
-                                    onClick={() => setModuloAtivo(area.id)}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap ${
-                                        moduloAtivo === area.id
-                                            ? 'neu-pill-lime font-bold'
-                                            : 'neu-icon-btn text-slate-600 hover:text-slate-900'
-                                    }`}
-                                >
-                                    <Icon name={area.icone} className="w-3.5 h-3.5" />
-                                    <span>{area.nome}</span>
-                                </button>
-                            ))}
+                        <div className="max-w-6xl mx-auto px-4 md:px-7 pt-3 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 whitespace-nowrap">Áreas:</span>
+                                {AREAS_HUB.map(area => (
+                                    <button
+                                        key={area.id}
+                                        onClick={() => setModuloAtivo(area.id)}
+                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap ${
+                                            moduloAtivo === area.id
+                                                ? 'neu-pill-lime font-bold'
+                                                : 'neu-icon-btn text-slate-600 hover:text-slate-900'
+                                        }`}
+                                    >
+                                        <Icon name={area.icone} className="w-3.5 h-3.5" />
+                                        <span>{area.nome}</span>
+                                    </button>
+                                ))}
+                            </div>
+
+                            {isComic && (
+                                <div className="relative shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => setSeletorFundoAberto((v) => !v)}
+                                        className="neu-icon-btn flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold whitespace-nowrap"
+                                        title="Alterar imagem de fundo"
+                                    >
+                                        <span>🖼️</span>
+                                        <span className="hidden sm:inline">Fundo</span>
+                                    </button>
+                                    {seletorFundoAberto && (
+                                        <div className="neu-card absolute right-0 top-10 z-50 w-64 p-3">
+                                            <div className="flex items-center justify-between mb-2">
+                                                <span className="font-display text-base uppercase">Imagem de Fundo</span>
+                                                <button type="button" onClick={() => setSeletorFundoAberto(false)} className="text-xs font-bold px-1.5 py-0.5">✕</button>
+                                            </div>
+                                            <div className="grid grid-cols-3 gap-1.5 max-h-60 overflow-y-auto">
+                                                {ARTES_COMIC.map((art) => (
+                                                    <button
+                                                        key={art.id || 'none'}
+                                                        type="button"
+                                                        onClick={() => { setArteFundo(art.id); setSeletorFundoAberto(false); }}
+                                                        className={`p-1 text-[10px] font-bold text-center transition border-2 border-[#15130f] rounded ${
+                                                            arteFundo === art.id ? 'bg-[#d69a1b] text-[#15130f]' : 'bg-[#fbf6e6] text-[#15130f] hover:bg-[#dccaa0]'
+                                                        }`}
+                                                    >
+                                                        {art.src ? (
+                                                            <img src={art.src} alt={art.nome} className="w-full h-10 object-cover rounded-sm mb-1 border border-[#15130f]" />
+                                                        ) : (
+                                                            <div className="w-full h-10 flex items-center justify-center bg-[#efe4c8] rounded-sm mb-1 border border-[#15130f] text-xs">∅</div>
+                                                        )}
+                                                        <span className="block truncate">{art.nome}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     </div>
 
