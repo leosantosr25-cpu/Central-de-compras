@@ -44,7 +44,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Bangers&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Bangers&family=Fredoka:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --neu-bg: #e3e8ed;
@@ -265,6 +265,129 @@
             border-radius: 6px !important;
             box-shadow: 4px 4px 0 var(--ink) !important;
         }
+
+        /* ============================================================
+           TEMA ADVENTURE TIME / STICKER (ativo por e-mail)
+           ============================================================ */
+        body.tema-aventura {
+            --cream: #fff8e6;
+            --paper: #fffdf5;
+            --ink: #1f3a5f;
+            --ink-soft: #4a6384;
+            --sky: #bfe6fa;
+            --grass: #7fd37d;
+            --mint: #c4ecd6;
+            --sun: #ffd966;
+            --coral: #ff8f85;
+            --orange: #ffa95c;
+            --lilac: #cdbcf5;
+            --comic-bg-art: none;
+            font-family: 'Nunito', system-ui, sans-serif;
+            background-color: var(--cream) !important;
+            background-image: radial-gradient(circle at 1px 1px, rgba(31, 58, 95, 0.11) 1.5px, transparent 0) !important;
+            background-size: 26px 26px !important;
+            color: var(--ink) !important;
+        }
+        body.tema-aventura::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: var(--comic-bg-art);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.14;
+            mix-blend-mode: multiply;
+        }
+        body.tema-aventura #root {
+            position: relative;
+            z-index: 1;
+        }
+        body.tema-aventura h1,
+        body.tema-aventura h2,
+        body.tema-aventura h3,
+        body.tema-aventura .font-display {
+            font-family: 'Fredoka', system-ui, sans-serif !important;
+            letter-spacing: -0.01em;
+            font-weight: 700 !important;
+        }
+        body.tema-aventura .neu-card,
+        body.tema-aventura main .bg-white.rounded-3xl,
+        body.tema-aventura main .bg-white.rounded-2xl,
+        body.tema-aventura .fixed > .bg-white.rounded-3xl,
+        body.tema-aventura form.bg-white.rounded-3xl {
+            background: var(--paper) !important;
+            border: 3px solid var(--ink) !important;
+            border-radius: 22px 28px 20px 30px / 28px 20px 30px 22px !important;
+            box-shadow: 4px 4px 0 var(--ink) !important;
+            color: var(--ink);
+        }
+        body.tema-aventura main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        body.tema-aventura main select,
+        body.tema-aventura main textarea {
+            background: var(--paper) !important;
+            color: var(--ink) !important;
+            border: 2.5px solid var(--ink) !important;
+            border-radius: 16px 20px 14px 22px / 20px 14px 22px 16px !important;
+            box-shadow: 3px 3px 0 var(--ink) !important;
+        }
+        body.tema-aventura main input:focus,
+        body.tema-aventura main select:focus,
+        body.tema-aventura main textarea:focus {
+            box-shadow: 3px 3px 0 var(--orange) !important;
+        }
+        body.tema-aventura .neu-sidebar {
+            background: var(--sky) !important;
+            color: var(--ink) !important;
+            border: 3px solid var(--ink) !important;
+            border-radius: 24px 30px 22px 32px / 30px 22px 32px 24px !important;
+            box-shadow: 5px 5px 0 var(--ink) !important;
+        }
+        body.tema-aventura .neu-banner {
+            background: linear-gradient(135deg, var(--sun) 0%, var(--sky) 100%) !important;
+            color: var(--ink) !important;
+            border: 3px solid var(--ink) !important;
+            border-radius: 22px 28px 20px 30px / 28px 20px 30px 22px !important;
+            box-shadow: 4px 4px 0 var(--ink) !important;
+        }
+        body.tema-aventura .neu-banner * {
+            color: var(--ink) !important;
+        }
+        body.tema-aventura .neu-icon-btn {
+            background: var(--paper) !important;
+            color: var(--ink) !important;
+            border: 2.5px solid var(--ink) !important;
+            border-radius: 16px !important;
+            box-shadow: 3px 3px 0 var(--ink) !important;
+        }
+        body.tema-aventura .neu-icon-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--ink) !important;
+        }
+        body.tema-aventura .neu-pill-lime,
+        body.tema-aventura .neu-nav-active {
+            background: var(--sun) !important;
+            color: var(--ink) !important;
+            border: 2.5px solid var(--ink) !important;
+            border-radius: 16px !important;
+            box-shadow: 3px 3px 0 var(--ink) !important;
+        }
+        body.tema-aventura .neu-pill-accent {
+            background: var(--grass) !important;
+            color: var(--ink) !important;
+            border: 2.5px solid var(--ink) !important;
+            border-radius: 16px !important;
+            box-shadow: 3px 3px 0 var(--ink) !important;
+        }
+        body.tema-aventura .neu-mobile-nav {
+            background: var(--sky) !important;
+            color: var(--ink) !important;
+            border: 3px solid var(--ink) !important;
+            border-radius: 22px !important;
+            box-shadow: 4px 4px 0 var(--ink) !important;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased pb-24 md:pb-8">
@@ -459,6 +582,7 @@
 
         const TEMA_POR_EMAIL = {
             'leosantos.r25@gmail.com': 'comic',
+            'anatherezafnbf@gmail.com': 'aventura',
         };
 
         const ARTES_COMIC = [
@@ -476,6 +600,28 @@
             { id: 'social', nome: 'Social', src: 'art/social.png' },
         ];
 
+        const ARTES_AVENTURA = [
+            { id: '', nome: 'Creme (Sem arte)', src: '' },
+            { id: 'mascote', nome: 'Mascote', src: 'art/aventura/mascote.png' },
+            { id: 'compras', nome: 'Compras', src: 'art/aventura/compras.png' },
+            { id: 'estudos', nome: 'Estudos', src: 'art/aventura/estudos.png' },
+            { id: 'treinos', nome: 'Treinos', src: 'art/aventura/treinos.png' },
+            { id: 'casa', nome: 'Casa', src: 'art/aventura/casa.png' },
+            { id: 'rotina', nome: 'Rotina', src: 'art/aventura/rotina.png' },
+            { id: 'financas', nome: 'Finanças', src: 'art/aventura/financas.png' },
+            { id: 'projetos', nome: 'Projetos', src: 'art/aventura/projetos.png' },
+            { id: 'desenvolvimento', nome: 'Desenv.', src: 'art/aventura/desenvolvimento.png' },
+            { id: 'lazer', nome: 'Lazer', src: 'art/aventura/lazer.png' },
+            { id: 'social', nome: 'Social', src: 'art/aventura/social.png' },
+        ];
+
+        const ARTES_POR_TEMA = {
+            comic: ARTES_COMIC,
+            aventura: ARTES_AVENTURA,
+        };
+
+        const TEMA_CLASSES = ['tema-comic', 'tema-aventura'];
+
         function App() {
             const [user, setUser] = useState(null);
             const [authPronto, setAuthPronto] = useState(false);
@@ -483,11 +629,12 @@
             const [toast, setToast] = useState(null);
             const [moduloAtivo, setModuloAtivo] = useState('compras');
             const [timerEstudo, setTimerEstudo] = useState(null);
-            const [arteFundo, setArteFundo] = useState('central');
+            const [arteFundo, setArteFundo] = useState('');
             const [seletorFundoAberto, setSeletorFundoAberto] = useState(false);
 
             const temaAtivo = TEMA_POR_EMAIL[((user && user.email) || '').toLowerCase()] || 'padrao';
-            const isComic = temaAtivo === 'comic';
+            const artesTema = ARTES_POR_TEMA[temaAtivo] || null;
+            const temSeletorFundo = Boolean(artesTema);
 
             const mostrarToast = (msg, tipo = 'sucesso') => {
                 setToast({ msg, tipo });
@@ -510,29 +657,31 @@
 
             // Persistência isolada por UID do tema e imagem de fundo
             useEffect(() => {
-                document.body.classList.toggle('tema-comic', isComic);
-                return () => document.body.classList.remove('tema-comic');
-            }, [isComic]);
+                TEMA_CLASSES.forEach((c) => document.body.classList.remove(c));
+                if (temaAtivo !== 'padrao') document.body.classList.add(`tema-${temaAtivo}`);
+                return () => TEMA_CLASSES.forEach((c) => document.body.classList.remove(c));
+            }, [temaAtivo]);
 
             useEffect(() => {
-                if (!user || !user.uid) return;
+                if (!user || !user.uid || !temSeletorFundo) return;
+                const padraoTema = temaAtivo === 'comic' ? 'central' : 'mascote';
                 try {
-                    const salvo = localStorage.getItem(`cc2_comic_bg_${user.uid}`);
-                    if (salvo !== null) setArteFundo(salvo);
-                } catch (e) {}
-            }, [user && user.uid]);
+                    const salvo = localStorage.getItem(`cc2_${temaAtivo}_bg_${user.uid}`);
+                    setArteFundo(salvo !== null ? salvo : padraoTema);
+                } catch (e) { setArteFundo(padraoTema); }
+            }, [user && user.uid, temaAtivo, temSeletorFundo]);
 
             useEffect(() => {
-                if (!isComic) {
+                if (!artesTema) {
                     document.body.style.setProperty('--comic-bg-art', 'none');
                     return;
                 }
-                const item = ARTES_COMIC.find((a) => a.id === arteFundo);
+                const item = artesTema.find((a) => a.id === arteFundo);
                 document.body.style.setProperty('--comic-bg-art', item && item.src ? `url('${item.src}')` : 'none');
                 if (user && user.uid) {
-                    try { localStorage.setItem(`cc2_comic_bg_${user.uid}`, arteFundo); } catch (e) {}
+                    try { localStorage.setItem(`cc2_${temaAtivo}_bg_${user.uid}`, arteFundo); } catch (e) {}
                 }
-            }, [isComic, arteFundo, user && user.uid]);
+            }, [artesTema, temaAtivo, arteFundo, user && user.uid]);
 
             // Persistência isolada por UID do cronômetro de estudos
             useEffect(() => {
@@ -599,7 +748,7 @@
                                 ))}
                             </div>
 
-                            {isComic && (
+                            {temSeletorFundo && (
                                 <div className="relative shrink-0">
                                     <button
                                         type="button"
@@ -617,19 +766,19 @@
                                                 <button type="button" onClick={() => setSeletorFundoAberto(false)} className="text-xs font-bold px-1.5 py-0.5">✕</button>
                                             </div>
                                             <div className="grid grid-cols-3 gap-1.5 max-h-60 overflow-y-auto">
-                                                {ARTES_COMIC.map((art) => (
+                                                {artesTema.map((art) => (
                                                     <button
                                                         key={art.id || 'none'}
                                                         type="button"
                                                         onClick={() => { setArteFundo(art.id); setSeletorFundoAberto(false); }}
-                                                        className={`p-1 text-[10px] font-bold text-center transition border-2 border-[#15130f] rounded ${
-                                                            arteFundo === art.id ? 'bg-[#d69a1b] text-[#15130f]' : 'bg-[#fbf6e6] text-[#15130f] hover:bg-[#dccaa0]'
+                                                        className={`p-1 text-[10px] font-bold text-center transition border-2 border-current rounded ${
+                                                            arteFundo === art.id ? 'neu-pill-lime' : 'bg-white/80 hover:bg-white'
                                                         }`}
                                                     >
                                                         {art.src ? (
-                                                            <img src={art.src} alt={art.nome} className="w-full h-10 object-cover rounded-sm mb-1 border border-[#15130f]" />
+                                                            <img src={art.src} alt={art.nome} className="w-full h-10 object-cover rounded-sm mb-1 border border-current" />
                                                         ) : (
-                                                            <div className="w-full h-10 flex items-center justify-center bg-[#efe4c8] rounded-sm mb-1 border border-[#15130f] text-xs">∅</div>
+                                                            <div className="w-full h-10 flex items-center justify-center bg-black/5 rounded-sm mb-1 border border-current text-xs">∅</div>
                                                         )}
                                                         <span className="block truncate">{art.nome}</span>
                                                     </button>
