@@ -215,6 +215,29 @@ function parseHevyCSV(texto) {
     return resultado;
 }
 
+function tocarAlertaDescanso() {
+    try {
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [0, 0.18].forEach(delay => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 880;
+            gain.gain.setValueAtTime(0.12, ctx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + delay);
+            osc.stop(ctx.currentTime + delay + 0.15);
+        });
+    } catch (e) {}
+}
+
+const PROXIMO_TIPO_SERIE = { normal: 'warmup', warmup: 'failure', failure: 'normal' };
+
 function ModuloTreinos({ user, mostrarToast, executar, sair }) {
     const [loading, setLoading] = useState(true);
     const [erroNuvem, setErroNuvem] = useState('');
@@ -232,6 +255,25 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
     const [sessaoDetalhe, setSessaoDetalhe] = useState(null);
 
     const uid = user ? user.uid : null;
+    const treinoStorageKey = uid ? `cc2_treino_ativo_${uid}_${escopo}` : null;
+
+    useEffect(() => {
+        if (!treinoStorageKey) return;
+        try {
+            const salvo = localStorage.getItem(treinoStorageKey);
+            setTreinoAtivo(salvo ? JSON.parse(salvo) : null);
+        } catch (e) {
+            setTreinoAtivo(null);
+        }
+    }, [treinoStorageKey]);
+
+    useEffect(() => {
+        if (!treinoStorageKey) return;
+        try {
+            if (treinoAtivo) localStorage.setItem(treinoStorageKey, JSON.stringify(treinoAtivo));
+            else localStorage.removeItem(treinoStorageKey);
+        } catch (e) {}
+    }, [treinoAtivo, treinoStorageKey]);
 
     useEffect(() => {
         if (!uid) return;
@@ -297,6 +339,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                     };
                 }
                 for (const st of (ex.series || [])) {
+                    if (st.tipo === 'warmup') continue;
                     const kg = Number(st.kg) || 0;
                     const reps = Number(st.reps) || 0;
                     if (kg > mapa[chave].melhorKg) mapa[chave].melhorKg = kg;
@@ -386,6 +429,33 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
             exercicios
         });
         setAbaAtiva('ao_vivo');
+    };
+
+    const repetirTreino = (sessao) => {
+        if (treinoAtivo && !confirm('Já existe um treino em andamento. Deseja substituí-lo?')) return;
+        const exercicios = (sessao.exercicios || []).map((ex, idx) => ({
+            uid: `ex_${Date.now()}_${idx}`,
+            exercicio_id: ex.exercicio_id || slug(ex.nome),
+            nome: ex.nome,
+            grupo: ex.grupo || 'Outros',
+            descanso_seg: 90,
+            series: (ex.series || []).map(s => ({
+                kg: s.kg || '',
+                reps: s.reps || '',
+                tipo: s.tipo || 'normal',
+                concluida: false
+            }))
+        }));
+        setTreinoAtivo({
+            titulo: sessao.titulo || 'Treino Repetido',
+            rotina_id: sessao.rotina_id || '',
+            inicio_ms: Date.now(),
+            notas: '',
+            exercicios
+        });
+        setSessaoDetalhe(null);
+        setAbaAtiva('ao_vivo');
+        mostrarToast(`Treino "${sessao.titulo}" carregado!`);
     };
 
     const excluirSessao = async (sessao) => {
@@ -579,6 +649,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                         sessoes={sessoes}
                         historicoPorExercicio={historicoPorExercicio}
                         onVerSessao={setSessaoDetalhe}
+                        onRepetir={repetirTreino}
                         onExcluir={excluirSessao}
                     />
                 )}
@@ -661,6 +732,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                 <ModalDetalheSessao
                     sessao={sessaoDetalhe}
                     onClose={() => setSessaoDetalhe(null)}
+                    onRepetir={() => repetirTreino(sessaoDetalhe)}
                     onExcluir={() => excluirSessao(sessaoDetalhe)}
                 />
             )}
@@ -803,7 +875,10 @@ function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, historicoPorExercicio, 
         if (!treinoAtivo) return;
         const id = setInterval(() => {
             setAgoraMs(Date.now());
-            setDescansoRestante(prev => (prev > 0 ? prev - 1 : 0));
+            setDescansoRestante(prev => {
+                if (prev === 1) tocarAlertaDescanso();
+                return prev > 0 ? prev - 1 : 0;
+            });
         }, 1000);
         return () => clearInterval(id);
     }, [Boolean(treinoAtivo)]);
@@ -889,7 +964,7 @@ function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, historicoPorExercicio, 
                     const reps = Number(s.reps) || 0;
                     volume_kg += kg * reps;
                     series_totais++;
-                    return { kg, reps, concluida: Boolean(s.concluida) };
+                    return { kg, reps, tipo: s.tipo || 'normal', concluida: Boolean(s.concluida) };
                 });
             return { exercicio_id: ex.exercicio_id, nome: ex.nome, grupo: ex.grupo, series };
         }).filter(ex => ex.series.length > 0);
@@ -981,12 +1056,32 @@ function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, historicoPorExercicio, 
                         <div className="space-y-2">
                             {ex.series.map((s, idx) => {
                                 const ref = hist && hist.series[idx];
+                                const tipo = s.tipo || 'normal';
+                                const badgeTipo = tipo === 'warmup'
+                                    ? { txt: 'W', cls: 'bg-amber-100 text-amber-800', title: 'Aquecimento (clique p/ alterar)' }
+                                    : tipo === 'failure'
+                                        ? { txt: 'F', cls: 'bg-rose-100 text-rose-700', title: 'Até a falha (clique p/ alterar)' }
+                                        : { txt: String(idx + 1), cls: 'bg-slate-100 text-slate-600', title: 'Série normal (clique p/ W/F)' };
                                 return (
                                     <div key={idx} className={`grid grid-cols-12 gap-2 items-center p-1.5 rounded-2xl transition ${s.concluida ? 'bg-emerald-50/90' : ''}`}>
-                                        <span className="col-span-1 text-center text-xs font-bold text-slate-600">{idx + 1}</span>
-                                        <span className="col-span-4 text-center text-[11px] text-slate-400 truncate">
-                                            {ref ? `${ref.kg}kg × ${ref.reps}` : '—'}
-                                        </span>
+                                        <div className="col-span-1 flex justify-center">
+                                            <button
+                                                type="button"
+                                                title={badgeTipo.title}
+                                                onClick={() => atualizarSerie(ex.uid, idx, 'tipo', PROXIMO_TIPO_SERIE[tipo] || 'normal')}
+                                                className={`w-6 h-6 rounded-lg text-[11px] font-bold flex items-center justify-center transition ${badgeTipo.cls}`}
+                                            >
+                                                {badgeTipo.txt}
+                                            </button>
+                                        </div>
+                                        <div className="col-span-4 text-center leading-tight">
+                                            <p className="text-[11px] text-slate-500 truncate">
+                                                {ref ? `${ref.kg}kg × ${ref.reps}` : '—'}
+                                            </p>
+                                            {hist && hist.melhorKg > 0 && (
+                                                <p className="text-[9px] font-bold text-violet-700 truncate">PR {hist.melhorKg}kg</p>
+                                            )}
+                                        </div>
                                         <input
                                             type="number"
                                             step="0.5"
@@ -1080,7 +1175,7 @@ function FichasView({ rotinas, onNova, onEditar, onExcluir, onIniciar }) {
     );
 }
 
-function HistoricoTreinosView({ sessoes, historicoPorExercicio, onVerSessao, onExcluir }) {
+function HistoricoTreinosView({ sessoes, historicoPorExercicio, onVerSessao, onRepetir, onExcluir }) {
     const [busca, setBusca] = useState('');
     const filtradas = useMemo(() => {
         const b = normalizar(busca);
@@ -1139,7 +1234,10 @@ function HistoricoTreinosView({ sessoes, historicoPorExercicio, onVerSessao, onE
                                         {s.data} • {s.duracao_min} min • {s.series_totais || 0} séries • {Number(s.volume_kg || 0).toLocaleString('pt-BR')} kg
                                     </p>
                                 </div>
-                                <button onClick={() => onExcluir(s)} className="text-rose-600 text-xs font-semibold hover:underline shrink-0">Excluir</button>
+                                <div className="flex items-center gap-2 shrink-0">
+                                    <button onClick={() => onRepetir(s)} className="neu-pill-lime px-3 py-1 rounded-full text-[11px] font-bold">Repetir</button>
+                                    <button onClick={() => onExcluir(s)} className="text-rose-600 text-xs font-semibold hover:underline">Excluir</button>
+                                </div>
                             </div>
                         ))}
                     </div>
@@ -1442,7 +1540,7 @@ function ModalImportarHevy({ sessoesExistentes, onClose, onImportar }) {
     );
 }
 
-function ModalDetalheSessao({ sessao, onClose, onExcluir }) {
+function ModalDetalheSessao({ sessao, onClose, onRepetir, onExcluir }) {
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
@@ -1467,9 +1565,12 @@ function ModalDetalheSessao({ sessao, onClose, onExcluir }) {
                         </div>
                     ))}
                 </div>
-                <div className="flex justify-between pt-2">
+                <div className="flex justify-between items-center pt-2 gap-2">
                     <button onClick={onExcluir} className="text-rose-600 text-xs font-bold hover:underline">Excluir treino</button>
-                    <button onClick={onClose} className="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Fechar</button>
+                    <div className="flex gap-2">
+                        <button onClick={onRepetir} className="neu-pill-lime px-4 py-2 rounded-xl text-xs font-bold">Repetir Treino</button>
+                        <button onClick={onClose} className="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Fechar</button>
+                    </div>
                 </div>
             </div>
         </div>
