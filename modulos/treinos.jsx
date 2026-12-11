@@ -219,6 +219,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
     const [loading, setLoading] = useState(true);
     const [erroNuvem, setErroNuvem] = useState('');
     const [abaAtiva, setAbaAtiva] = useState('painel');
+    const [escopo, setEscopo] = useState('pessoal'); // 'pessoal' | 'familia'
 
     const [rotinas, setRotinas] = useState([]);
     const [sessoes, setSessoes] = useState([]);
@@ -253,18 +254,25 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
             CB.subscribeCollection('treinos_rotinas', (d) => {
                 setRotinas(d.sort((a, b) => (a.nome || '').localeCompare(b.nome || '')));
                 marcar('treinos_rotinas');
-            }, falha, 'pessoal'),
+            }, falha, escopo),
             CB.subscribeCollection('treinos_sessoes', (d) => {
                 setSessoes(d.sort((a, b) => (b.inicio_iso || b.data || '').localeCompare(a.inicio_iso || a.data || '')));
                 marcar('treinos_sessoes');
-            }, falha, 'pessoal'),
+            }, falha, escopo),
             CB.subscribeCollection('treinos_exercicios', (d) => {
                 setExerciciosCustom(d.sort((a, b) => (a.nome || '').localeCompare(b.nome || '')));
                 marcar('treinos_exercicios');
-            }, falha, 'pessoal')
+            }, falha, escopo)
         ];
         return () => unsubs.forEach(u => u());
-    }, [uid]);
+    }, [uid, escopo]);
+
+    const alternarEscopo = (novoEscopo) => {
+        if (novoEscopo === escopo) return;
+        if (treinoAtivo && !confirm('Você tem um treino em andamento. Trocar de visão vai encerrar o treino ativo sem salvar. Continuar?')) return;
+        setTreinoAtivo(null);
+        setEscopo(novoEscopo);
+    };
 
     const todosExercicios = useMemo(() => {
         const mapa = new Map();
@@ -383,7 +391,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
     const excluirSessao = async (sessao) => {
         if (!confirm(`Excluir o treino "${sessao.titulo}" de ${sessao.data}?`)) return;
         await executar(async () => {
-            await CB.removeDoc('treinos_sessoes', sessao.id, 'pessoal');
+            await CB.removeDoc('treinos_sessoes', sessao.id, escopo);
             setSessaoDetalhe(null);
             mostrarToast('Treino excluído.');
         });
@@ -392,7 +400,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
     const excluirRotina = async (rotina) => {
         if (!confirm(`Excluir a ficha "${rotina.nome}"?`)) return;
         await executar(async () => {
-            await CB.removeDoc('treinos_rotinas', rotina.id, 'pessoal');
+            await CB.removeDoc('treinos_rotinas', rotina.id, escopo);
             mostrarToast('Ficha excluída.');
         });
     };
@@ -443,8 +451,22 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                             {modoLocal ? 'Armazenamento Local' : (user.email || 'Escopo Pessoal')}
                         </p>
                         <span className={`mt-2 text-[10px] px-2.5 py-0.5 rounded-full font-semibold ${modoLocal ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>
-                            {modoLocal ? '💾 Modo local' : '🔒 Pessoal na nuvem'}
+                            {modoLocal ? '💾 Modo local' : (escopo === 'pessoal' ? '🔒 Pessoal' : '👥 Casal')}
                         </span>
+                        <div className="mt-3 grid grid-cols-2 gap-1 w-full bg-slate-200/70 p-1 rounded-full">
+                            <button
+                                onClick={() => alternarEscopo('pessoal')}
+                                className={`py-1 rounded-full text-[11px] font-bold transition ${escopo === 'pessoal' ? 'neu-pill-lime' : 'text-slate-600'}`}
+                            >
+                                👤 Meu
+                            </button>
+                            <button
+                                onClick={() => alternarEscopo('familia')}
+                                className={`py-1 rounded-full text-[11px] font-bold transition ${escopo === 'familia' ? 'neu-pill-lime' : 'text-slate-600'}`}
+                            >
+                                👥 Nós dois
+                            </button>
+                        </div>
                     </div>
 
                     <nav className="mt-4 space-y-1">
@@ -472,7 +494,10 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
             <header className="md:hidden px-4 pt-3 pb-2 flex justify-between items-center">
                 <div className="min-w-0">
                     <h1 className="text-base font-bold text-slate-800 truncate">{TITULOS_ABAS[abaAtiva]}</h1>
-                    <p className="text-[11px] text-slate-500">{estatisticas.totalTreinos} treinos registrados</p>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                        <button onClick={() => alternarEscopo('pessoal')} className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${escopo === 'pessoal' ? 'neu-pill-lime' : 'bg-slate-200 text-slate-600'}`}>👤 Meu</button>
+                        <button onClick={() => alternarEscopo('familia')} className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${escopo === 'familia' ? 'neu-pill-lime' : 'bg-slate-200 text-slate-600'}`}>👥 Nós dois</button>
+                    </div>
                 </div>
                 <div className="flex items-center gap-2">
                     <button onClick={() => setModalImportarHevy(true)} className="neu-icon-btn p-2.5 rounded-full text-slate-700" title="Importar Hevy CSV">
@@ -523,7 +548,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                         onAbrirCatalogo={(cb) => setModalCatalogoEx(() => cb)}
                         onFinalizar={async (sessaoFinal) => {
                             await executar(async () => {
-                                await CB.saveDoc('treinos_sessoes', sessaoFinal.id, sessaoFinal, 'pessoal');
+                                await CB.saveDoc('treinos_sessoes', sessaoFinal.id, sessaoFinal, escopo);
                                 setTreinoAtivo(null);
                                 setAbaAtiva('historico');
                                 mostrarToast(`Treino "${sessaoFinal.titulo}" salvo! (${sessaoFinal.duracao_min} min)`);
@@ -564,7 +589,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                         historicoPorExercicio={historicoPorExercicio}
                         onCriarCustom={async (novo) => {
                             await executar(async () => {
-                                await CB.saveDoc('treinos_exercicios', novo.id, novo, 'pessoal');
+                                await CB.saveDoc('treinos_exercicios', novo.id, novo, escopo);
                                 mostrarToast(`Exercício "${novo.nome}" adicionado!`);
                             });
                         }}
@@ -590,7 +615,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                     onClose={() => setModalRotina(null)}
                     onSalvar={async (dados) => {
                         await executar(async () => {
-                            await CB.saveDoc('treinos_rotinas', dados.id, dados, 'pessoal');
+                            await CB.saveDoc('treinos_rotinas', dados.id, dados, escopo);
                             setModalRotina(null);
                             mostrarToast('Ficha salva!');
                         });
@@ -608,7 +633,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                     }}
                     onCriarCustom={async (novo) => {
                         await executar(async () => {
-                            await CB.saveDoc('treinos_exercicios', novo.id, novo, 'pessoal');
+                            await CB.saveDoc('treinos_exercicios', novo.id, novo, escopo);
                             modalCatalogoEx(novo);
                             setModalCatalogoEx(null);
                             mostrarToast(`Exercício "${novo.nome}" criado e adicionado!`);
@@ -624,7 +649,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                     onImportar={async (novasSessoes) => {
                         await executar(async () => {
                             const ops = novasSessoes.map(s => ({ type: 'set', col: 'treinos_sessoes', id: s.id, data: s }));
-                            await CB.batchOps(ops, 'pessoal');
+                            await CB.batchOps(ops, escopo);
                             setModalImportarHevy(false);
                             mostrarToast(`${novasSessoes.length} treino(s) importado(s) do Hevy!`);
                         });
