@@ -44,7 +44,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Bangers&family=Fredoka:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;1,700;1,800&family=Bangers&family=Barlow+Condensed:ital,wght@0,700;0,800;1,800;1,900&family=Fredoka:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --neu-bg: #e3e8ed;
@@ -388,6 +388,397 @@
             border-radius: 22px !important;
             box-shadow: 4px 4px 0 var(--ink) !important;
         }
+
+        /* ============================================================
+           ABA FINANCEIRA — ESTILOS BASE (PADRÃO / FALLBACK)
+           ============================================================ */
+        .fin-scope {
+            --fin-ink: #1f2a35;
+            --fin-muted: #64748b;
+            --fin-surface: #ffffff;
+            --fin-surface-alt: #f4f7fa;
+            --fin-hero-bg: #1e293b;
+            --fin-hero-ink: #ffffff;
+            --fin-accent: #467573;
+            --fin-green: #2f855a;
+            --fin-red: #c53030;
+            --fin-orange: #dd6b20;
+            --fin-blue: #2b6cb0;
+            --fin-ochre: #d69e2e;
+            --fin-border: rgba(255, 255, 255, 0.78);
+            --fin-border-w: 1px;
+            --fin-shadow: 8px 8px 18px #c3cad2, -8px -8px 18px #fafcff;
+            --fin-shadow-sm: 4px 4px 10px #c4cbd3, -4px -4px 10px #fafcff;
+            --fin-radius: 22px;
+        }
+        .fin-card {
+            background: var(--fin-surface);
+            border: var(--fin-border-w) solid var(--fin-border);
+            border-radius: var(--fin-radius);
+            box-shadow: var(--fin-shadow);
+            color: var(--fin-ink);
+        }
+        .fin-hero-card {
+            background: var(--fin-hero-bg);
+            color: var(--fin-hero-ink);
+            border: var(--fin-border-w) solid var(--fin-border);
+            border-radius: var(--fin-radius);
+            box-shadow: var(--fin-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .fin-banner {
+            background: linear-gradient(135deg, #2f4a49 0%, #1f3534 100%);
+            color: #ffffff;
+            border-radius: var(--fin-radius);
+            box-shadow: var(--fin-shadow);
+        }
+        .fin-kicker {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: #1f2a35;
+            color: #d3f63f;
+        }
+        .fin-section-title {
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.05;
+        }
+        .fin-num {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+        }
+        .fin-icon-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            color: #ffffff;
+        }
+        .fin-bar-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(15, 23, 42, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .fin-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width .35s ease;
+        }
+        .fin-btn {
+            border-radius: 14px;
+            font-weight: 700;
+            transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+        }
+        .fin-btn:active { transform: translateY(1px); }
+        .fin-chip {
+            border-radius: 999px;
+            font-weight: 700;
+            transition: all .15s ease;
+        }
+        .fin-hatch-bg {
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(15, 23, 42, 0.03),
+                rgba(15, 23, 42, 0.03) 6px,
+                transparent 6px,
+                transparent 12px
+            );
+        }
+
+        /* ============================================================
+           ESTÉTICA FINANCEIRA EXCLUSIVA: leosantos.r25@gmail.com (tema-comic)
+           Fiel aos prints: cartões creme, borda preta grossa, sombra sólida,
+           halftone mostarda, títulos itálicos condensed, tags inclinadas.
+           ============================================================ */
+        body.tema-comic .fin-scope {
+            --fin-ink: #141310;
+            --fin-muted: #5a5242;
+            --fin-surface: #fbf7ea;
+            --fin-surface-alt: #f1e7cc;
+            --fin-hero-bg: #151410;
+            --fin-hero-ink: #fbf7ea;
+            --fin-accent: #e0a319;
+            --fin-green: #4c8c32;
+            --fin-red: #c9382b;
+            --fin-orange: #db5c26;
+            --fin-blue: #2d6b99;
+            --fin-ochre: #dfa31c;
+            --fin-border: #141310;
+            --fin-border-w: 3px;
+            --fin-shadow: 5px 5px 0 #141310;
+            --fin-shadow-sm: 3px 3px 0 #141310;
+            --fin-radius: 4px;
+            font-family: 'Archivo', system-ui, sans-serif;
+        }
+        body.tema-comic .fin-scope .fin-banner {
+            background-color: #e2a418 !important;
+            background-image: radial-gradient(rgba(20, 19, 16, 0.2) 1.2px, transparent 1.2px) !important;
+            background-size: 8px 8px !important;
+            color: #141310 !important;
+            border: 3px solid #141310 !important;
+            border-radius: 4px !important;
+            box-shadow: 5px 5px 0 #141310 !important;
+        }
+        body.tema-comic .fin-scope .fin-card {
+            background: #fbf7ea !important;
+            border: 3px solid #141310 !important;
+            border-radius: 4px !important;
+            box-shadow: 5px 5px 0 #141310 !important;
+        }
+        body.tema-comic .fin-scope .fin-hero-card {
+            background: #151410 !important;
+            color: #fbf7ea !important;
+            border: 3px solid #141310 !important;
+            border-radius: 4px !important;
+            box-shadow: 6px 6px 0 #141310 !important;
+        }
+        body.tema-comic .fin-scope .fin-kicker {
+            background: #141310 !important;
+            color: #e6ad24 !important;
+            border-radius: 2px !important;
+            transform: rotate(-1.5deg);
+            box-shadow: 2px 2px 0 rgba(20, 19, 16, 0.25);
+        }
+        body.tema-comic .fin-scope .fin-section-title,
+        body.tema-comic .fin-scope .fin-display,
+        body.tema-comic .fin-scope .fin-num-big {
+            font-family: 'Barlow Condensed', 'Bangers', Impact, sans-serif !important;
+            font-style: italic !important;
+            font-weight: 900 !important;
+            letter-spacing: 0.01em !important;
+            text-transform: uppercase;
+        }
+        body.tema-comic .fin-scope .fin-title-green {
+            display: inline-block;
+            background: #4c8c32;
+            color: #141310 !important;
+            padding: 2px 14px 4px 10px;
+            box-shadow: 4px 4px 0 #141310;
+            border: 2.5px solid #141310;
+        }
+        body.tema-comic .fin-scope .fin-title-underline {
+            position: relative;
+            display: inline-block;
+            z-index: 1;
+        }
+        body.tema-comic .fin-scope .fin-title-underline::after {
+            content: '';
+            position: absolute;
+            left: -2px;
+            right: -6px;
+            bottom: 2px;
+            height: 9px;
+            background: #e2a418;
+            z-index: -1;
+            transform: rotate(-0.8deg);
+        }
+        body.tema-comic .fin-scope .fin-icon-box {
+            border: 2.5px solid #141310 !important;
+            border-radius: 3px !important;
+            box-shadow: 2.5px 2.5px 0 #141310 !important;
+        }
+        body.tema-comic .fin-scope .fin-bar-track {
+            height: 11px;
+            background: #e6dac0 !important;
+            border: 2px solid #141310 !important;
+            border-radius: 2px !important;
+        }
+        body.tema-comic .fin-scope .fin-bar-fill {
+            border-radius: 0 !important;
+            border-right: 2px solid #141310;
+        }
+        body.tema-comic .fin-scope .fin-btn {
+            border: 2.5px solid #141310 !important;
+            border-radius: 3px !important;
+            box-shadow: 3px 3px 0 #141310 !important;
+        }
+        body.tema-comic .fin-scope .fin-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #141310 !important;
+        }
+        body.tema-comic .fin-scope .fin-chip {
+            border: 2px solid #141310 !important;
+            border-radius: 3px !important;
+            box-shadow: 2px 2px 0 #141310 !important;
+        }
+        body.tema-comic .fin-scope .fin-tag-outline {
+            border: 2px solid #141310 !important;
+            border-radius: 2px !important;
+            background: #fbf7ea !important;
+            color: #141310 !important;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        body.tema-comic .fin-scope .fin-hatch-bg {
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(20, 19, 16, 0.055),
+                rgba(20, 19, 16, 0.055) 4px,
+                transparent 4px,
+                transparent 10px
+            );
+        }
+        body.tema-comic .fin-scope .fin-divider {
+            border-color: #141310 !important;
+            border-width: 2px !important;
+        }
+        body.tema-comic .fin-scope .fin-pill-badge {
+            border: 2px solid #141310 !important;
+            border-radius: 3px !important;
+            box-shadow: 2px 2px 0 #141310 !important;
+            transform: rotate(-1deg);
+        }
+
+        /* ============================================================
+           ESTÉTICA FINANCEIRA EXCLUSIVA: anatherezafnbf@gmail.com
+           Tema Hora de Aventura / Sticker Book (body.tema-aventura)
+           ============================================================ */
+        body.tema-aventura .fin-scope {
+            --fin-ink: #1f3a5f;
+            --fin-muted: #4a6384;
+            --fin-surface: #fffdf5;
+            --fin-surface-alt: #fff4d2;
+            --fin-hero-bg: #1f3a5f;
+            --fin-hero-ink: #fffdf5;
+            --fin-accent: #ffd966;
+            --fin-green: #68c96b;
+            --fin-red: #ff7b72;
+            --fin-orange: #ff9e4f;
+            --fin-blue: #5db7e8;
+            --fin-ochre: #ffd24c;
+            --fin-lilac: #cdbcf5;
+            --fin-mint: #c4ecd6;
+            --fin-border: #1f3a5f;
+            --fin-border-w: 3px;
+            --fin-shadow: 4px 4px 0 #1f3a5f;
+            --fin-shadow-sm: 3px 3px 0 #1f3a5f;
+            --fin-radius: 24px;
+            font-family: 'Nunito', system-ui, sans-serif;
+        }
+        body.tema-aventura .fin-scope .fin-banner {
+            background-color: #bfe6fa !important;
+            background-image:
+                radial-gradient(circle at 14% 25%, rgba(255, 255, 255, 0.65) 14px, transparent 15px),
+                radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.65) 18px, transparent 19px),
+                radial-gradient(circle at 86% 24%, rgba(255, 255, 255, 0.5) 16px, transparent 17px),
+                linear-gradient(125deg, #bfe6fa 0%, #d9f3ff 45%, #fff0b3 78%, #ffd966 100%) !important;
+            color: #1f3a5f !important;
+            border: 3px solid #1f3a5f !important;
+            border-radius: 24px 30px 22px 28px / 28px 22px 30px 24px !important;
+            box-shadow: 5px 5px 0 #1f3a5f !important;
+        }
+        body.tema-aventura .fin-scope .fin-card {
+            background: #fffdf5 !important;
+            border: 3px solid #1f3a5f !important;
+            border-radius: 22px 28px 20px 30px / 28px 20px 30px 22px !important;
+            box-shadow: 4px 4px 0 #1f3a5f !important;
+        }
+        body.tema-aventura .fin-scope .fin-hero-card {
+            background: linear-gradient(145deg, #244570 0%, #193152 100%) !important;
+            color: #fffdf5 !important;
+            border: 3px solid #1f3a5f !important;
+            border-radius: 24px 30px 22px 28px / 28px 22px 30px 24px !important;
+            box-shadow: 5px 5px 0 #1f3a5f !important;
+        }
+        body.tema-aventura .fin-scope .fin-kicker {
+            background: #cdbcf5 !important;
+            color: #1f3a5f !important;
+            border: 2px solid #1f3a5f !important;
+            border-radius: 999px !important;
+            box-shadow: 2px 2px 0 #1f3a5f !important;
+            transform: rotate(-1deg);
+            font-weight: 800;
+        }
+        body.tema-aventura .fin-scope .fin-section-title,
+        body.tema-aventura .fin-scope .fin-display,
+        body.tema-aventura .fin-scope .fin-num-big {
+            font-family: 'Fredoka', system-ui, sans-serif !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.01em !important;
+        }
+        body.tema-aventura .fin-scope .fin-title-green {
+            display: inline-block;
+            background: #7fd37d;
+            color: #1f3a5f !important;
+            padding: 4px 16px 5px 16px;
+            border: 3px solid #1f3a5f;
+            border-radius: 18px 22px 16px 24px / 22px 16px 24px 18px;
+            box-shadow: 4px 4px 0 #1f3a5f;
+        }
+        body.tema-aventura .fin-scope .fin-title-underline {
+            position: relative;
+            display: inline-block;
+            z-index: 1;
+        }
+        body.tema-aventura .fin-scope .fin-title-underline::after {
+            content: '';
+            position: absolute;
+            left: -4px;
+            right: -6px;
+            bottom: 2px;
+            height: 11px;
+            background: #ffd966;
+            border-radius: 999px;
+            z-index: -1;
+        }
+        body.tema-aventura .fin-scope .fin-icon-box {
+            border: 2.5px solid #1f3a5f !important;
+            border-radius: 15px !important;
+            box-shadow: 2.5px 2.5px 0 #1f3a5f !important;
+        }
+        body.tema-aventura .fin-scope .fin-bar-track {
+            height: 12px;
+            border: 2.5px solid #1f3a5f !important;
+            background: #e6f4fc !important;
+            border-radius: 999px !important;
+        }
+        body.tema-aventura .fin-scope .fin-bar-fill {
+            border-radius: 999px !important;
+            border-right: 2px solid #1f3a5f;
+        }
+        body.tema-aventura .fin-scope .fin-btn {
+            border: 2.5px solid #1f3a5f !important;
+            border-radius: 16px !important;
+            box-shadow: 3px 3px 0 #1f3a5f !important;
+        }
+        body.tema-aventura .fin-scope .fin-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #1f3a5f !important;
+        }
+        body.tema-aventura .fin-scope .fin-chip {
+            border: 2px solid #1f3a5f !important;
+            border-radius: 999px !important;
+            box-shadow: 2px 2px 0 #1f3a5f !important;
+        }
+        body.tema-aventura .fin-scope .fin-tag-outline {
+            border: 2px solid #1f3a5f !important;
+            border-radius: 999px !important;
+            background: #c4ecd6 !important;
+            color: #1f3a5f !important;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        body.tema-aventura .fin-scope .fin-hatch-bg {
+            background-color: rgba(191, 230, 250, 0.22);
+            background-image: radial-gradient(circle at 2px 2px, rgba(31, 58, 95, 0.13) 1.5px, transparent 0);
+            background-size: 16px 16px;
+            border-radius: 16px 16px 0 0;
+        }
+        body.tema-aventura .fin-scope .fin-pill-badge {
+            border: 2px solid #1f3a5f !important;
+            border-radius: 999px !important;
+            box-shadow: 2px 2px 0 #1f3a5f !important;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased pb-24 md:pb-8">
@@ -546,15 +937,17 @@
     <script type="text/babel" src="./modulos/estudos/estudos_planejamento.jsx"></script>
     <script type="text/babel" src="./modulos/estudos/estudos_recursos.jsx"></script>
     <script type="text/babel" src="./modulos/estudos/estudos.jsx"></script>
+    <script type="text/babel" src="./modulos/financas.jsx"></script>
 
     <script type="text/babel">
         const { useState, useEffect } = React;
-        const { CB, Icon, ModuloCompras, ModuloTreinos, ModuloEstudos } = window;
+        const { CB, Icon, ModuloCompras, ModuloTreinos, ModuloEstudos, ModuloFinancas } = window;
 
         const AREAS_HUB = [
             { id: 'compras', nome: 'Compras & Estoque', icone: 'shopping-bag' },
             { id: 'treinos', nome: 'Treinos', icone: 'dumbbell' },
-            { id: 'estudos', nome: 'Estudos', icone: 'graduation-cap' }
+            { id: 'estudos', nome: 'Estudos', icone: 'graduation-cap' },
+            { id: 'financas', nome: 'Finanças', icone: 'wallet' }
         ];
 
         function MiniTimerGlobal({ timerEstudo, onAbrirEstudos }) {
@@ -728,7 +1121,7 @@
                         </div>
                     )}
 
-                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos' || moduloAtivo === 'estudos') ? 'md:pl-[264px]' : ''}>
+                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos' || moduloAtivo === 'estudos' || moduloAtivo === 'financas') ? 'md:pl-[264px]' : ''}>
                         <div className="max-w-6xl mx-auto px-4 md:px-7 pt-3 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 whitespace-nowrap">Áreas:</span>
@@ -815,6 +1208,15 @@
                             sair={sair}
                             timerEstudo={timerEstudo}
                             setTimerEstudo={setTimerEstudo}
+                        />
+                    )}
+                    {moduloAtivo === 'financas' && (
+                        <ModuloFinancas
+                            user={user}
+                            temaAtivo={temaAtivo}
+                            mostrarToast={mostrarToast}
+                            executar={executar}
+                            sair={sair}
                         />
                     )}
                     {moduloAtivo !== 'estudos' && (
