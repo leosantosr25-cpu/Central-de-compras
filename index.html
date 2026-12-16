@@ -779,6 +779,284 @@
             border-radius: 999px !important;
             box-shadow: 2px 2px 0 #1f3a5f !important;
         }
+
+        /* ============================================================
+           ABA CASA (COMPARTILHADA) — ESTILOS BASE (SOFT-UI / FALLBACK)
+           ============================================================ */
+        .casa-scope {
+            --casa-bg: transparent;
+            --casa-surface: linear-gradient(145deg, #eff3f7, #e0e6ec);
+            --casa-surface-alt: #dce4ec;
+            --casa-ink: #1f2a35;
+            --casa-muted: #5b6878;
+            --casa-border: rgba(255, 255, 255, 0.78);
+            --casa-border-w: 1px;
+            --casa-shadow: 8px 8px 18px #c3cad2, -8px -8px 18px #fafcff;
+            --casa-shadow-sm: 4px 4px 9px #c4cbd3, -4px -4px 9px #fafcff;
+            --casa-radius: 22px;
+            --casa-accent: #467573;
+            --casa-accent-ink: #ffffff;
+            --casa-secondary: #2b6cb0;
+            --casa-danger: #c53030;
+            --casa-warn: #d97706;
+            --casa-ok: #2f855a;
+        }
+        .casa-banner {
+            background: linear-gradient(135deg, #2f4a49 0%, #1f3534 100%);
+            color: #ffffff;
+            border: var(--casa-border-w) solid rgba(255, 255, 255, 0.18);
+            border-radius: var(--casa-radius);
+            box-shadow: var(--casa-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .casa-card {
+            background: var(--casa-surface);
+            color: var(--casa-ink);
+            border: var(--casa-border-w) solid var(--casa-border);
+            border-radius: var(--casa-radius);
+            box-shadow: var(--casa-shadow);
+        }
+        .casa-card-alt {
+            background: var(--casa-surface-alt);
+            color: var(--casa-ink);
+            border: var(--casa-border-w) solid var(--casa-border);
+            border-radius: calc(var(--casa-radius) - 4px);
+            box-shadow: var(--casa-shadow-sm);
+        }
+        .casa-modal {
+            background: #eef3f7;
+            color: var(--casa-ink);
+            border: var(--casa-border-w) solid var(--casa-border);
+            border-radius: var(--casa-radius);
+            box-shadow: 0 24px 60px rgba(28, 40, 52, 0.28);
+        }
+        .casa-hero-stat {
+            background: var(--casa-surface);
+            color: var(--casa-ink);
+            border: var(--casa-border-w) solid var(--casa-border);
+            border-radius: var(--casa-radius);
+            box-shadow: var(--casa-shadow-sm);
+            transition: transform .15s ease;
+        }
+        .casa-hero-stat:hover { transform: translateY(-1px); }
+        .casa-btn {
+            border-radius: 14px;
+            font-weight: 700;
+            transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+        }
+        .casa-btn:active { transform: translateY(1px); }
+        .casa-chip {
+            border-radius: 999px;
+            font-weight: 700;
+            transition: all .15s ease;
+        }
+        .casa-badge {
+            border-radius: 999px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .casa-kicker {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: #1f2a35;
+            color: #d3f63f;
+        }
+        .casa-title {
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.08;
+        }
+
+        /* ============================================================
+           ABA CASA — ESTÉTICA BORDERLANDS (leosantos.r25@gmail.com)
+           Cel-shaded / HQ: grafite escuro, amarelo Vault, ciano, alerta laranja
+           ============================================================ */
+        body.tema-comic .casa-scope {
+            --casa-bg: #141619;
+            --casa-surface: #1E2229;
+            --casa-surface-alt: #141619;
+            --casa-ink: #F4F1E8;
+            --casa-muted: #A6ADBA;
+            --casa-border: #08090B;
+            --casa-border-w: 3px;
+            --casa-shadow: 5px 5px 0 #08090B;
+            --casa-shadow-sm: 3px 3px 0 #08090B;
+            --casa-radius: 4px;
+            --casa-accent: #F5B800;
+            --casa-accent-ink: #141619;
+            --casa-secondary: #00D8FF;
+            --casa-danger: #FF4D2E;
+            --casa-warn: #F5B800;
+            --casa-ok: #4ADE80;
+            font-family: 'Archivo', system-ui, sans-serif;
+            color: var(--casa-ink);
+        }
+        body.tema-comic .casa-scope .casa-banner {
+            background-color: #141619 !important;
+            background-image:
+                linear-gradient(135deg, rgba(245, 184, 0, 0.14) 0%, transparent 55%),
+                radial-gradient(rgba(245, 184, 0, 0.22) 1.2px, transparent 1.2px) !important;
+            background-size: 100% 100%, 9px 9px !important;
+            color: #F4F1E8 !important;
+            border: 3px solid #08090B !important;
+            border-top: 6px solid #F5B800 !important;
+            border-radius: 4px !important;
+            box-shadow: 6px 6px 0 #08090B !important;
+        }
+        body.tema-comic .casa-scope .casa-card,
+        body.tema-comic .casa-scope .casa-modal {
+            background: #1E2229 !important;
+            color: #F4F1E8 !important;
+            border: 3px solid #08090B !important;
+            border-radius: 4px !important;
+            box-shadow: 5px 5px 0 #08090B !important;
+        }
+        body.tema-comic .casa-scope .casa-card-alt,
+        body.tema-comic .casa-scope .casa-hero-stat {
+            background: #141619 !important;
+            color: #F4F1E8 !important;
+            border: 2.5px solid #08090B !important;
+            border-radius: 3px !important;
+            box-shadow: 3px 3px 0 #08090B !important;
+        }
+        body.tema-comic .casa-scope .casa-title {
+            font-family: 'Barlow Condensed', 'Bangers', Impact, sans-serif !important;
+            font-style: italic !important;
+            font-weight: 900 !important;
+            letter-spacing: 0.02em !important;
+            text-transform: uppercase;
+        }
+        body.tema-comic .casa-scope .casa-kicker {
+            background: #F5B800 !important;
+            color: #141619 !important;
+            border: 2px solid #08090B !important;
+            border-radius: 2px !important;
+            box-shadow: 2px 2px 0 #08090B !important;
+            transform: rotate(-1deg);
+        }
+        body.tema-comic .casa-scope .casa-btn {
+            border: 2.5px solid #08090B !important;
+            border-radius: 3px !important;
+            box-shadow: 3px 3px 0 #08090B !important;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        body.tema-comic .casa-scope .casa-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #08090B !important;
+        }
+        body.tema-comic .casa-scope .casa-chip,
+        body.tema-comic .casa-scope .casa-badge {
+            border: 2px solid #08090B !important;
+            border-radius: 3px !important;
+            box-shadow: 2px 2px 0 #08090B !important;
+        }
+        body.tema-comic .casa-scope input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        body.tema-comic .casa-scope select,
+        body.tema-comic .casa-scope textarea {
+            background: #141619 !important;
+            color: #F4F1E8 !important;
+            border: 2px solid #08090B !important;
+            border-radius: 3px !important;
+            box-shadow: 3px 3px 0 #08090B !important;
+        }
+        body.tema-comic .casa-scope input::placeholder,
+        body.tema-comic .casa-scope textarea::placeholder {
+            color: #7D8594 !important;
+        }
+        body.tema-comic .casa-scope input:focus,
+        body.tema-comic .casa-scope select:focus,
+        body.tema-comic .casa-scope textarea:focus {
+            box-shadow: 3px 3px 0 #00D8FF !important;
+            border-color: #00D8FF !important;
+        }
+
+        /* ============================================================
+           ABA CASA — ESTÉTICA HORA DE AVENTURA (anatherezafnbf / anatehrezafnbf)
+           Terra de Ooo / Reino Doce: cantos arredondados, azul Finn, dourado Jake, verde grama, rosa chiclete
+           ============================================================ */
+        body.tema-aventura .casa-scope {
+            --casa-bg: #FFF8E6;
+            --casa-surface: #FFFDF5;
+            --casa-surface-alt: #EBF7FF;
+            --casa-ink: #1F3A5F;
+            --casa-muted: #4A6384;
+            --casa-border: #1F3A5F;
+            --casa-border-w: 3px;
+            --casa-shadow: 4px 4px 0 #1F3A5F;
+            --casa-shadow-sm: 3px 3px 0 #1F3A5F;
+            --casa-radius: 24px;
+            --casa-accent: #29A8DF;
+            --casa-accent-ink: #FFFDF5;
+            --casa-secondary: #FF7EB6;
+            --casa-danger: #FF7B72;
+            --casa-warn: #F7C631;
+            --casa-ok: #6BCB77;
+            font-family: 'Nunito', system-ui, sans-serif;
+            color: var(--casa-ink);
+        }
+        body.tema-aventura .casa-scope .casa-banner {
+            background-color: #BFE6FA !important;
+            background-image:
+                radial-gradient(circle at 12% 24%, rgba(255, 255, 255, 0.72) 14px, transparent 15px),
+                radial-gradient(circle at 16% 18%, rgba(255, 255, 255, 0.72) 18px, transparent 19px),
+                radial-gradient(circle at 88% 22%, rgba(255, 255, 255, 0.55) 16px, transparent 17px),
+                linear-gradient(125deg, #BFE6FA 0%, #E0F5FF 48%, #FFF2B8 82%, #F7C631 100%) !important;
+            color: #1F3A5F !important;
+            border: 3px solid #1F3A5F !important;
+            border-radius: 24px 30px 22px 28px / 28px 22px 30px 24px !important;
+            box-shadow: 5px 5px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .casa-scope .casa-card,
+        body.tema-aventura .casa-scope .casa-modal {
+            background: #FFFDF5 !important;
+            color: #1F3A5F !important;
+            border: 3px solid #1F3A5F !important;
+            border-radius: 22px 28px 20px 30px / 28px 20px 30px 22px !important;
+            box-shadow: 4px 4px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .casa-scope .casa-card-alt,
+        body.tema-aventura .casa-scope .casa-hero-stat {
+            background: #EBF7FF !important;
+            color: #1F3A5F !important;
+            border: 2.5px solid #1F3A5F !important;
+            border-radius: 18px 22px 16px 24px / 22px 16px 24px 18px !important;
+            box-shadow: 3px 3px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .casa-scope .casa-title {
+            font-family: 'Fredoka', system-ui, sans-serif !important;
+            font-weight: 700 !important;
+        }
+        body.tema-aventura .casa-scope .casa-kicker {
+            background: #FF7EB6 !important;
+            color: #1F3A5F !important;
+            border: 2px solid #1F3A5F !important;
+            border-radius: 999px !important;
+            box-shadow: 2px 2px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .casa-scope .casa-btn {
+            border: 2.5px solid #1F3A5F !important;
+            border-radius: 16px !important;
+            box-shadow: 3px 3px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .casa-scope .casa-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .casa-scope .casa-chip,
+        body.tema-aventura .casa-scope .casa-badge {
+            border: 2px solid #1F3A5F !important;
+            border-radius: 999px !important;
+            box-shadow: 2px 2px 0 #1F3A5F !important;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased pb-24 md:pb-8">
@@ -938,16 +1216,18 @@
     <script type="text/babel" src="./modulos/estudos/estudos_recursos.jsx"></script>
     <script type="text/babel" src="./modulos/estudos/estudos.jsx"></script>
     <script type="text/babel" src="./modulos/financas.jsx"></script>
+    <script type="text/babel" src="./modulos/casa.jsx"></script>
 
     <script type="text/babel">
         const { useState, useEffect } = React;
-        const { CB, Icon, ModuloCompras, ModuloTreinos, ModuloEstudos, ModuloFinancas } = window;
+        const { CB, Icon, ModuloCompras, ModuloTreinos, ModuloEstudos, ModuloFinancas, ModuloCasa } = window;
 
         const AREAS_HUB = [
             { id: 'compras', nome: 'Compras & Estoque', icone: 'shopping-bag' },
             { id: 'treinos', nome: 'Treinos', icone: 'dumbbell' },
             { id: 'estudos', nome: 'Estudos', icone: 'graduation-cap' },
-            { id: 'financas', nome: 'Finanças', icone: 'wallet' }
+            { id: 'financas', nome: 'Finanças', icone: 'wallet' },
+            { id: 'casa', nome: 'Casa', icone: 'home' }
         ];
 
         function MiniTimerGlobal({ timerEstudo, onAbrirEstudos }) {
@@ -976,6 +1256,7 @@
         const TEMA_POR_EMAIL = {
             'leosantos.r25@gmail.com': 'comic',
             'anatherezafnbf@gmail.com': 'aventura',
+            'anatehrezafnbf@gmail.com': 'aventura',
         };
 
         const ARTES_COMIC = [
@@ -1121,7 +1402,7 @@
                         </div>
                     )}
 
-                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos' || moduloAtivo === 'estudos' || moduloAtivo === 'financas') ? 'md:pl-[264px]' : ''}>
+                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos' || moduloAtivo === 'estudos' || moduloAtivo === 'financas' || moduloAtivo === 'casa') ? 'md:pl-[264px]' : ''}>
                         <div className="max-w-6xl mx-auto px-4 md:px-7 pt-3 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 whitespace-nowrap">Áreas:</span>
@@ -1212,6 +1493,15 @@
                     )}
                     {moduloAtivo === 'financas' && (
                         <ModuloFinancas
+                            user={user}
+                            temaAtivo={temaAtivo}
+                            mostrarToast={mostrarToast}
+                            executar={executar}
+                            sair={sair}
+                        />
+                    )}
+                    {moduloAtivo === 'casa' && (
+                        <ModuloCasa
                             user={user}
                             temaAtivo={temaAtivo}
                             mostrarToast={mostrarToast}
