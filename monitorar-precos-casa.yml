@@ -1,0 +1,31 @@
+name: Monitorar Preços da Casa (Google Shopping)
+
+on:
+  schedule:
+    # A cada 3 dias às 08:00 (horário de Brasília, UTC-3 = 11:00 UTC)
+    - cron: '0 11 */2 * *'
+  workflow_dispatch:
+
+jobs:
+  monitorar:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependência do Firebase
+        run: pip install firebase-admin
+
+      - name: Consultar preços no Google Shopping e atualizar Firestore
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          CALLMEBOT_API_KEY: ${{ secrets.CALLMEBOT_API_KEY }}
+        run: python coletor/monitorar_precos_casa.py
