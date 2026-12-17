@@ -1,0 +1,17 @@
+{
+  "name": "Central da Casa — Hub",
+  "short_name": "Central Hub",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e3e8ed",
+  "theme_color": "#2b4c4b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
