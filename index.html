@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#e3e8ed">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon.svg">
     <title>Central de Compras da Casa</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -1203,6 +1206,12 @@
                     }
                 };
             }
+
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                window.addEventListener('load', function () {
+                    navigator.serviceWorker.register('./sw.js').catch(function () {});
+                });
+            }
         })();
     </script>
 
@@ -1250,6 +1259,53 @@
                     <span className="font-mono">{txt}</span>
                     <span className="hidden sm:inline max-w-[120px] truncate">• {timerEstudo.materia_nome || 'Estudo'}</span>
                 </button>
+            );
+        }
+
+        function MiniTimerDescansoGlobal({ descansoTreino, setDescansoTreino, visivel, onAbrirTreinos }) {
+            const [agora, setAgora] = useState(Date.now());
+            useEffect(() => {
+                if (!descansoTreino || !descansoTreino.fim_ms || descansoTreino.notificado) return;
+                setAgora(Date.now());
+                const id = setInterval(() => setAgora(Date.now()), 500);
+                return () => clearInterval(id);
+            }, [descansoTreino && descansoTreino.fim_ms, descansoTreino && descansoTreino.notificado]);
+
+            const restanteSeg = (descansoTreino && descansoTreino.fim_ms)
+                ? Math.max(0, Math.ceil((descansoTreino.fim_ms - agora) / 1000))
+                : 0;
+
+            useEffect(() => {
+                if (!descansoTreino || !descansoTreino.fim_ms || descansoTreino.notificado) return;
+                if (restanteSeg <= 0) {
+                    if (window.notificarFimDescanso) window.notificarFimDescanso(descansoTreino);
+                    setDescansoTreino(prev => prev ? { ...prev, notificado: true } : null);
+                }
+            }, [restanteSeg, descansoTreino, setDescansoTreino]);
+
+            if (!visivel || !descansoTreino) return null;
+
+            const pronto = Boolean(descansoTreino.notificado) || restanteSeg <= 0;
+            const mm = String(Math.floor(restanteSeg / 60)).padStart(2, '0');
+            const ss = String(restanteSeg % 60).padStart(2, '0');
+
+            return (
+                <div className={`fixed bottom-20 md:bottom-6 left-4 md:left-[264px] z-50 rounded-full shadow-xl flex items-center gap-2 px-3.5 py-2 text-xs font-bold border border-white/70 ${pronto ? 'bg-emerald-600 text-white animate-pulse' : 'neu-pill-accent'}`}>
+                    <button onClick={onAbrirTreinos} className="flex items-center gap-2" title="Voltar para Treinos">
+                        <Icon name="dumbbell" className="w-4 h-4" />
+                        <span className="font-mono">{pronto ? 'Descanso pronto!' : `${mm}:${ss}`}</span>
+                        {descansoTreino.exercicio && (
+                            <span className="hidden sm:inline max-w-[130px] truncate opacity-90">• {descansoTreino.exercicio}</span>
+                        )}
+                    </button>
+                    <button
+                        onClick={() => setDescansoTreino(null)}
+                        className="ml-1 w-5 h-5 rounded-full bg-black/20 hover:bg-black/35 flex items-center justify-center text-[11px]"
+                        title="Fechar timer de descanso"
+                    >
+                        ×
+                    </button>
+                </div>
             );
         }
 
@@ -1303,6 +1359,7 @@
             const [toast, setToast] = useState(null);
             const [moduloAtivo, setModuloAtivo] = useState('compras');
             const [timerEstudo, setTimerEstudo] = useState(null);
+            const [descansoTreino, setDescansoTreino] = useState(null);
             const [arteFundo, setArteFundo] = useState('');
             const [seletorFundoAberto, setSeletorFundoAberto] = useState(false);
 
@@ -1374,6 +1431,37 @@
                     else localStorage.removeItem(k);
                 } catch (e) {}
             }, [timerEstudo, user && user.uid]);
+
+            // Persistência isolada por UID do timer de descanso de Treinos
+            useEffect(() => {
+                if (!user || !user.uid) { setDescansoTreino(null); return; }
+                try {
+                    const salvo = localStorage.getItem(`cc2_treino_descanso_${user.uid}`);
+                    if (!salvo) { setDescansoTreino(null); return; }
+                    const parsed = JSON.parse(salvo);
+                    if (!parsed || !parsed.fim_ms || (Date.now() - parsed.fim_ms > 30 * 60 * 1000)) {
+                        localStorage.removeItem(`cc2_treino_descanso_${user.uid}`);
+                        setDescansoTreino(null);
+                    } else if (Date.now() >= parsed.fim_ms && !parsed.notificado) {
+                        const atrasoMs = Date.now() - parsed.fim_ms;
+                        if (atrasoMs < 15000 && window.notificarFimDescanso) {
+                            window.notificarFimDescanso(parsed);
+                        }
+                        setDescansoTreino({ ...parsed, notificado: true });
+                    } else {
+                        setDescansoTreino(parsed);
+                    }
+                } catch (e) { setDescansoTreino(null); }
+            }, [user && user.uid]);
+
+            useEffect(() => {
+                if (!user || !user.uid) return;
+                try {
+                    const k = `cc2_treino_descanso_${user.uid}`;
+                    if (descansoTreino) localStorage.setItem(k, JSON.stringify(descansoTreino));
+                    else localStorage.removeItem(k);
+                } catch (e) {}
+            }, [descansoTreino, user && user.uid]);
 
             if (!authPronto) return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">Carregando...</div>;
 
@@ -1479,6 +1567,8 @@
                             mostrarToast={mostrarToast}
                             executar={executar}
                             sair={sair}
+                            descansoTreino={descansoTreino}
+                            setDescansoTreino={setDescansoTreino}
                         />
                     )}
                     {moduloAtivo === 'estudos' && (
@@ -1515,6 +1605,12 @@
                             onAbrirEstudos={() => setModuloAtivo('estudos')}
                         />
                     )}
+                    <MiniTimerDescansoGlobal
+                        descansoTreino={descansoTreino}
+                        setDescansoTreino={setDescansoTreino}
+                        visivel={moduloAtivo !== 'treinos'}
+                        onAbrirTreinos={() => setModuloAtivo('treinos')}
+                    />
                 </>
             );
         }
