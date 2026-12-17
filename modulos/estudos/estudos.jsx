@@ -27,7 +27,7 @@
         relatorios: 'Relatórios & Evolução'
     };
 
-    function ModuloEstudos({ user, mostrarToast, executar, sair, timerEstudo, setTimerEstudo }) {
+    function ModuloEstudos({ user, mostrarToast, executar, sair, timerEstudo, setTimerEstudo, subAbaInicial }) {
         const [loading, setLoading] = useState(true);
         const [erroNuvem, setErroNuvem] = useState('');
         const [abaAtiva, setAbaAtiva] = useState('painel');
@@ -50,6 +50,12 @@
         const [modalManualAberto, setModalManualAberto] = useState(false);
         const [modalNovaPlan, setModalNovaPlan] = useState(null);
         const [modalImportar, setModalImportar] = useState(false);
+
+        useEffect(() => {
+            if (!subAbaInicial) return;
+            if (subAbaInicial.aba) setAbaAtiva(subAbaInicial.aba);
+            if (subAbaInicial.acao === 'timer') setModalTimerAberto(true);
+        }, [subAbaInicial]);
 
         const uid = user ? user.uid : null;
         // Escopo ESTRITAMENTE pessoal, vinculado ao UID autenticado

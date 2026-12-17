@@ -1604,6 +1604,223 @@
         body.tema-aventura .rotina-scope .rotina-drop-active {
             outline: 3px dashed #29A8DF !important;
         }
+
+        /* ============================================================
+           ABA INÍCIO (PADRÃO / COMIC / AVENTURA)
+           ============================================================ */
+        body.inicio-ativa::before {
+            opacity: 0.05 !important;
+        }
+        .inicio-hero,
+        .inicio-card,
+        .inicio-modal {
+            background: linear-gradient(145deg, #eff3f7, #e0e6ec);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            border-radius: 26px;
+            box-shadow: var(--neu-shadow-out);
+            color: var(--ink);
+        }
+        .inicio-hero-art {
+            border-radius: 22px;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: var(--neu-shadow-sm);
+        }
+        .inicio-kicker {
+            background: var(--lime);
+            color: var(--ink);
+            border-radius: 999px;
+        }
+        .inicio-segmented {
+            background: var(--neu-inset);
+            border-radius: 999px;
+            box-shadow: var(--neu-shadow-in);
+        }
+        .inicio-seg-btn {
+            border-radius: 999px;
+            color: #475569;
+        }
+        .inicio-seg-btn.ativo {
+            background: linear-gradient(145deg, #d3f63f, #b5de14);
+            color: var(--ink);
+            box-shadow: 2px 2px 6px rgba(120, 150, 10, 0.35);
+        }
+        .inicio-btn,
+        .inicio-ring-legend,
+        .inicio-action-btn,
+        .inicio-alert-pill,
+        .inicio-chip {
+            border-radius: 999px;
+        }
+        .inicio-btn,
+        .inicio-ring-legend,
+        .inicio-action-btn {
+            background: linear-gradient(145deg, #f1f5f9, #dde4ea);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: var(--neu-shadow-sm);
+            color: var(--ink);
+        }
+        .inicio-btn.ativo,
+        .inicio-action-btn.destaque {
+            background: linear-gradient(145deg, #d3f63f, #b5de14);
+            color: var(--ink);
+        }
+        .inicio-badge {
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+        }
+        .inicio-chip {
+            background: #2f4a49;
+            color: #ffffff;
+        }
+
+        /* Tema Comic na aba Início */
+        body.tema-comic .inicio-hero,
+        body.tema-comic .inicio-card,
+        body.tema-comic .inicio-modal {
+            background: #1E2229 !important;
+            color: #F4F1E8 !important;
+            border: 3px solid #08090B !important;
+            border-radius: 6px !important;
+            box-shadow: 5px 5px 0 #08090B !important;
+        }
+        body.tema-comic .inicio-hero-art {
+            border: 3px solid #08090B !important;
+            border-radius: 4px !important;
+            box-shadow: 4px 4px 0 #F5B800 !important;
+        }
+        body.tema-comic .inicio-title {
+            font-family: 'Barlow Condensed', 'Bangers', Impact, sans-serif !important;
+            font-style: italic !important;
+            font-weight: 900 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.02em !important;
+        }
+        body.tema-comic .inicio-kicker {
+            background: #F5B800 !important;
+            color: #141619 !important;
+            border: 2px solid #08090B !important;
+            border-radius: 2px !important;
+            box-shadow: 2px 2px 0 #08090B !important;
+            transform: rotate(-1.5deg);
+        }
+        body.tema-comic .inicio-segmented {
+            background: #141619 !important;
+            border: 2px solid #08090B !important;
+            border-radius: 4px !important;
+            box-shadow: none !important;
+        }
+        body.tema-comic .inicio-seg-btn {
+            color: #A6ADBA !important;
+            border-radius: 2px !important;
+        }
+        body.tema-comic .inicio-seg-btn.ativo {
+            background: #F5B800 !important;
+            color: #141619 !important;
+            box-shadow: none !important;
+        }
+        body.tema-comic .inicio-btn,
+        body.tema-comic .inicio-ring-legend,
+        body.tema-comic .inicio-action-btn {
+            background: #141619 !important;
+            color: #F4F1E8 !important;
+            border: 2px solid #08090B !important;
+            border-radius: 4px !important;
+            box-shadow: 3px 3px 0 #08090B !important;
+        }
+        body.tema-comic .inicio-btn.ativo,
+        body.tema-comic .inicio-action-btn.destaque {
+            background: #F5B800 !important;
+            color: #141619 !important;
+        }
+        body.tema-comic .inicio-badge,
+        body.tema-comic .inicio-alert-pill,
+        body.tema-comic .inicio-chip {
+            border: 2px solid #08090B !important;
+            border-radius: 3px !important;
+            box-shadow: 2px 2px 0 #08090B !important;
+        }
+        body.tema-comic .inicio-badge {
+            transform: rotate(-2deg);
+        }
+        body.tema-comic .inicio-modal input,
+        body.tema-comic .inicio-modal select {
+            background: #141619 !important;
+            color: #F4F1E8 !important;
+            border: 2px solid #08090B !important;
+            border-radius: 4px !important;
+        }
+
+        /* Tema Aventura na aba Início */
+        body.tema-aventura .inicio-hero,
+        body.tema-aventura .inicio-card,
+        body.tema-aventura .inicio-modal {
+            background: #FFFDF5 !important;
+            color: #1F3A5F !important;
+            border: 3px solid #1F3A5F !important;
+            border-radius: 22px 28px 20px 28px / 28px 20px 28px 22px !important;
+            box-shadow: 4px 4px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .inicio-hero {
+            background: linear-gradient(125deg, #E6F6FF 0%, #FFFDF5 58%, #FFF4C2 100%) !important;
+        }
+        body.tema-aventura .inicio-hero-art {
+            border: 3px solid #1F3A5F !important;
+            border-radius: 20px !important;
+            box-shadow: 3px 3px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .inicio-title {
+            font-family: 'Fredoka', system-ui, sans-serif !important;
+            font-weight: 700 !important;
+        }
+        body.tema-aventura .inicio-kicker {
+            background: #FF7EB6 !important;
+            color: #1F3A5F !important;
+            border: 2px solid #1F3A5F !important;
+            box-shadow: 2px 2px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .inicio-segmented {
+            background: #EBF7FF !important;
+            border: 2px solid #1F3A5F !important;
+            box-shadow: none !important;
+        }
+        body.tema-aventura .inicio-seg-btn {
+            color: #4A6384 !important;
+        }
+        body.tema-aventura .inicio-seg-btn.ativo {
+            background: #F7C631 !important;
+            color: #1F3A5F !important;
+            border: 2px solid #1F3A5F !important;
+            box-shadow: none !important;
+        }
+        body.tema-aventura .inicio-btn,
+        body.tema-aventura .inicio-ring-legend,
+        body.tema-aventura .inicio-action-btn {
+            background: #FFFDF5 !important;
+            color: #1F3A5F !important;
+            border: 2px solid #1F3A5F !important;
+            box-shadow: 3px 3px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .inicio-btn.ativo,
+        body.tema-aventura .inicio-action-btn.destaque {
+            background: #6BCB77 !important;
+            color: #1F3A5F !important;
+        }
+        body.tema-aventura .inicio-badge,
+        body.tema-aventura .inicio-alert-pill,
+        body.tema-aventura .inicio-chip {
+            border: 2px solid #1F3A5F !important;
+            box-shadow: 2px 2px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .inicio-chip {
+            background: #29A8DF !important;
+            color: #FFFDF5 !important;
+        }
+        body.tema-aventura .inicio-modal input,
+        body.tema-aventura .inicio-modal select {
+            background: #EBF7FF !important;
+            color: #1F3A5F !important;
+            border: 2px solid #1F3A5F !important;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased pb-24 md:pb-8">
@@ -1760,6 +1977,7 @@
     </script>
 
     <script type="text/babel" src="./core/utils.jsx"></script>
+    <script type="text/babel" src="./modulos/inicio.jsx"></script>
     <script type="text/babel" src="./modulos/compras.jsx"></script>
     <script type="text/babel" src="./modulos/treinos.jsx"></script>
     <script type="text/babel" src="./modulos/estudos/estudos_core.jsx"></script>
@@ -1776,9 +1994,10 @@
 
     <script type="text/babel">
         const { useState, useEffect } = React;
-        const { CB, Icon, ModuloCompras, ModuloTreinos, ModuloEstudos, ModuloFinancas, ModuloCasa, ModuloLazer, ModuloRotina } = window;
+        const { CB, Icon, ModuloInicio, ModuloCompras, ModuloTreinos, ModuloEstudos, ModuloFinancas, ModuloCasa, ModuloLazer, ModuloRotina } = window;
 
         const AREAS_HUB = [
+            { id: 'inicio', nome: 'Início', icone: 'layout-grid' },
             { id: 'rotina', nome: 'Rotina', icone: 'calendar' },
             { id: 'compras', nome: 'Compras & Estoque', icone: 'shopping-bag' },
             { id: 'treinos', nome: 'Treinos', icone: 'dumbbell' },
@@ -1906,11 +2125,21 @@
             const [authPronto, setAuthPronto] = useState(false);
             const [erroLogin, setErroLogin] = useState('');
             const [toast, setToast] = useState(null);
-            const [moduloAtivo, setModuloAtivo] = useState('compras');
+            const [moduloAtivo, setModuloAtivo] = useState('inicio');
+            const [destinoSubAba, setDestinoSubAba] = useState(null);
             const [timerEstudo, setTimerEstudo] = useState(null);
             const [descansoTreino, setDescansoTreino] = useState(null);
             const [arteFundo, setArteFundo] = useState('');
             const [seletorFundoAberto, setSeletorFundoAberto] = useState(false);
+
+            const abrirModulo = (id, subAba = null, acao = null) => {
+                setModuloAtivo(id);
+                if (subAba || acao) {
+                    setDestinoSubAba({ modulo: id, aba: subAba, acao, token: Date.now() });
+                } else {
+                    setDestinoSubAba(null);
+                }
+            };
 
             const temaAtivo = TEMA_POR_EMAIL[((user && user.email) || '').toLowerCase()] || 'padrao';
             const artesTema = ARTES_POR_TEMA[temaAtivo] || null;
@@ -1941,6 +2170,11 @@
                 if (temaAtivo !== 'padrao') document.body.classList.add(`tema-${temaAtivo}`);
                 return () => TEMA_CLASSES.forEach((c) => document.body.classList.remove(c));
             }, [temaAtivo]);
+
+            useEffect(() => {
+                document.body.classList.toggle('inicio-ativa', moduloAtivo === 'inicio');
+                return () => document.body.classList.remove('inicio-ativa');
+            }, [moduloAtivo]);
 
             useEffect(() => {
                 if (!user || !user.uid || !temSeletorFundo) return;
@@ -2046,7 +2280,7 @@
                                 {AREAS_HUB.map(area => (
                                     <button
                                         key={area.id}
-                                        onClick={() => setModuloAtivo(area.id)}
+                                        onClick={() => abrirModulo(area.id)}
                                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap ${
                                             moduloAtivo === area.id
                                                 ? 'neu-pill-lime font-bold'
@@ -2102,12 +2336,25 @@
                         </div>
                     </div>
 
+                    {moduloAtivo === 'inicio' && (
+                        <ModuloInicio
+                            user={user}
+                            temaAtivo={temaAtivo}
+                            mostrarToast={mostrarToast}
+                            executar={executar}
+                            sair={sair}
+                            onAbrirModulo={abrirModulo}
+                            timerEstudo={timerEstudo}
+                            descansoTreino={descansoTreino}
+                        />
+                    )}
                     {moduloAtivo === 'compras' && (
                         <ModuloCompras
                             user={user}
                             mostrarToast={mostrarToast}
                             executar={executar}
                             sair={sair}
+                            subAbaInicial={destinoSubAba && destinoSubAba.modulo === 'compras' ? destinoSubAba : null}
                         />
                     )}
                     {moduloAtivo === 'treinos' && (
@@ -2118,6 +2365,7 @@
                             sair={sair}
                             descansoTreino={descansoTreino}
                             setDescansoTreino={setDescansoTreino}
+                            subAbaInicial={destinoSubAba && destinoSubAba.modulo === 'treinos' ? destinoSubAba : null}
                         />
                     )}
                     {moduloAtivo === 'estudos' && (
@@ -2128,6 +2376,7 @@
                             sair={sair}
                             timerEstudo={timerEstudo}
                             setTimerEstudo={setTimerEstudo}
+                            subAbaInicial={destinoSubAba && destinoSubAba.modulo === 'estudos' ? destinoSubAba : null}
                         />
                     )}
                     {moduloAtivo === 'financas' && (
@@ -2137,6 +2386,7 @@
                             mostrarToast={mostrarToast}
                             executar={executar}
                             sair={sair}
+                            subAbaInicial={destinoSubAba && destinoSubAba.modulo === 'financas' ? destinoSubAba : null}
                         />
                     )}
                     {moduloAtivo === 'casa' && (
@@ -2146,6 +2396,7 @@
                             mostrarToast={mostrarToast}
                             executar={executar}
                             sair={sair}
+                            subAbaInicial={destinoSubAba && destinoSubAba.modulo === 'casa' ? destinoSubAba : null}
                         />
                     )}
                     {moduloAtivo === 'lazer' && (
@@ -2155,6 +2406,7 @@
                             mostrarToast={mostrarToast}
                             executar={executar}
                             sair={sair}
+                            subAbaInicial={destinoSubAba && destinoSubAba.modulo === 'lazer' ? destinoSubAba : null}
                         />
                     )}
                     {moduloAtivo === 'rotina' && (
@@ -2164,7 +2416,8 @@
                             mostrarToast={mostrarToast}
                             executar={executar}
                             sair={sair}
-                            onAbrirModulo={setModuloAtivo}
+                            onAbrirModulo={abrirModulo}
+                            subAbaInicial={destinoSubAba && destinoSubAba.modulo === 'rotina' ? destinoSubAba : null}
                         />
                     )}
                     {moduloAtivo !== 'estudos' && (

@@ -343,7 +343,7 @@ window.notificarFimDescanso = (info) => {
 
 const PROXIMO_TIPO_SERIE = { normal: 'warmup', warmup: 'failure', failure: 'normal' };
 
-function ModuloTreinos({ user, mostrarToast, executar, sair, descansoTreino: descansoProp, setDescansoTreino: setDescansoProp }) {
+function ModuloTreinos({ user, mostrarToast, executar, sair, descansoTreino: descansoProp, setDescansoTreino: setDescansoProp, subAbaInicial }) {
     const [loading, setLoading] = useState(true);
     const [erroNuvem, setErroNuvem] = useState('');
     const [abaAtiva, setAbaAtiva] = useState('painel');
@@ -363,6 +363,12 @@ function ModuloTreinos({ user, mostrarToast, executar, sair, descansoTreino: des
     const [modalCatalogoEx, setModalCatalogoEx] = useState(null); // callback (ex) => void
     const [modalImportarHevy, setModalImportarHevy] = useState(false);
     const [sessaoDetalhe, setSessaoDetalhe] = useState(null);
+
+    useEffect(() => {
+        if (!subAbaInicial || !subAbaInicial.aba) return;
+        if (subAbaInicial.aba === 'ao_vivo' && !treinoAtivo) setAbaAtiva('fichas');
+        else setAbaAtiva(subAbaInicial.aba);
+    }, [subAbaInicial]);
 
     const uid = user ? user.uid : null;
     const treinoStorageKey = uid ? `cc2_treino_ativo_${uid}_${escopo}` : null;

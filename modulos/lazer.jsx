@@ -213,13 +213,16 @@ function BarraMeta({ label, atual, meta, cor, palette }) {
 }
 
 // ==================== MÓDULO PRINCIPAL ====================
-function ModuloLazer({ user, temaAtivo, mostrarToast, executar, sair }) {
+function ModuloLazer({ user, temaAtivo, mostrarToast, executar, sair, subAbaInicial }) {
     const uid = user && user.uid;
     const modoLocal = CB.mode === 'local';
     const escopoPessoal = useMemo(() => (uid ? { escopo: 'pessoal', uid } : null), [uid]);
     const palette = LAZER_THEMES[temaAtivo] || LAZER_THEMES.padrao;
 
     const [abaAtiva, setAbaAtiva] = useState('panorama'); // 'panorama'|'midia'|'social'|'restaurantes'|'gameplay'|'eventos'
+    useEffect(() => {
+        if (subAbaInicial && subAbaInicial.aba) setAbaAtiva(subAbaInicial.aba);
+    }, [subAbaInicial]);
     const [loading, setLoading] = useState(true);
     const [erroNuvem, setErroNuvem] = useState('');
 

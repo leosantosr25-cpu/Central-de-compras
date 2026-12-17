@@ -252,7 +252,7 @@ const COOLDOWN_PRECOS_MS = 5 * 60 * 1000;
 const SERPER_STORAGE_KEY = 'casa_serper_api_key';
 
 // ==================== COMPONENTE PRINCIPAL ====================
-function ModuloCasa({ user, temaAtivo, mostrarToast, executar, sair }) {
+function ModuloCasa({ user, temaAtivo, mostrarToast, executar, sair, subAbaInicial }) {
     const emailLogado = ((user && user.email) || '').toLowerCase().trim();
     const modoLocal = CB.mode === 'local';
     const membroLogado = MEMBROS_CASA[emailLogado] || (modoLocal ? { id: 'leo', nome: 'Leo' } : null);
@@ -263,6 +263,9 @@ function ModuloCasa({ user, temaAtivo, mostrarToast, executar, sair }) {
     const palette = CASA_THEMES[temaAtivo] || CASA_THEMES.padrao;
 
     const [abaAtiva, setAbaAtiva] = useState('rotina'); // 'rotina' | 'compras'
+    useEffect(() => {
+        if (subAbaInicial && subAbaInicial.aba) setAbaAtiva(subAbaInicial.aba);
+    }, [subAbaInicial]);
     const [loading, setLoading] = useState(true);
     const [erroNuvem, setErroNuvem] = useState('');
 

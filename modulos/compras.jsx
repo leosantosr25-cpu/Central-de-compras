@@ -258,7 +258,7 @@ const COLECOES_BACKUP = [
     ['receitasPessoais', 'receitas_pessoais']
 ];
 
-function ModuloCompras({ user, mostrarToast, executar, sair }) {
+function ModuloCompras({ user, mostrarToast, executar, sair, subAbaInicial }) {
     const [loading, setLoading] = useState(true);
     const [syncStatus, setSyncStatus] = useState('conectando');
     const [erroNuvem, setErroNuvem] = useState('');
@@ -272,6 +272,9 @@ function ModuloCompras({ user, mostrarToast, executar, sair }) {
     const [receitasPessoais, setReceitasPessoais] = useState([]);
 
     const [abaAtiva, setAbaAtiva] = useState('inicio');
+    useEffect(() => {
+        if (subAbaInicial && subAbaInicial.aba) setAbaAtiva(subAbaInicial.aba);
+    }, [subAbaInicial]);
     const [ofertasSiteAtivas, setOfertasSiteAtivas] = useState([]);
     const [modalProduto, setModalProduto] = useState(null);
     const [modalCatalogo, setModalCatalogo] = useState(false);

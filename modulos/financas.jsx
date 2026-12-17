@@ -477,13 +477,16 @@ function GraficoDonutDistribuicao({ fatias, total, palette }) {
 }
 
 // ==================== MÓDULO PRINCIPAL ====================
-function ModuloFinancas({ user, temaAtivo = 'padrao', mostrarToast, executar, sair }) {
+function ModuloFinancas({ user, temaAtivo = 'padrao', mostrarToast, executar, sair, subAbaInicial }) {
     const uid = user && user.uid;
     const modoLocal = CB && CB.mode === 'local';
     const escopoPessoal = useMemo(() => (uid ? { escopo: 'pessoal', uid } : null), [uid]);
     const palette = FIN_THEMES[temaAtivo] || FIN_THEMES.padrao;
 
     const [abaAtiva, setAbaAtiva] = useState('painel');
+    useEffect(() => {
+        if (subAbaInicial && subAbaInicial.aba) setAbaAtiva(subAbaInicial.aba);
+    }, [subAbaInicial]);
     const [loading, setLoading] = useState(true);
     const [erroNuvem, setErroNuvem] = useState('');
 

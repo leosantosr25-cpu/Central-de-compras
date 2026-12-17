@@ -3,7 +3,7 @@
     const { CB, Icon, NavBtn, DesktopNavBtn, hojeISO } = window;
     const RC = window.RotinaCore;
 
-    function ModuloRotina({ user, temaAtivo = 'padrao', mostrarToast, executar, sair, onAbrirModulo }) {
+    function ModuloRotina({ user, temaAtivo = 'padrao', mostrarToast, executar, sair, onAbrirModulo, subAbaInicial }) {
         const uid = user && user.uid;
         const emailLower = ((user && user.email) || '').toLowerCase();
         const membroLogado = RC.MEMBROS_CASA_ROTINA[emailLower] || { id: 'leo', nome: (user && user.displayName) ? user.displayName.split(' ')[0] : 'Você' };
@@ -12,6 +12,9 @@
 
         // ==================== ESTADOS DE DADOS ====================
         const [subAba, setSubAba] = useState('hoje'); // hoje | semana | todo | ajustes
+        useEffect(() => {
+            if (subAbaInicial && subAbaInicial.aba) setSubAba(subAbaInicial.aba);
+        }, [subAbaInicial]);
         const [semanaISO, setSemanaISO] = useState(() => RC.inicioSemanaISO(hojeISO()));
         const [diaMobile, setDiaMobile] = useState(() => hojeISO());
         const [filtroCat, setFiltroCat] = useState('todas');
