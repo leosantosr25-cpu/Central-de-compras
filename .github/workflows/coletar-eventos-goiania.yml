@@ -1,0 +1,29 @@
+name: Coletar Eventos Goiânia (Lazer & Social)
+
+on:
+  schedule:
+    # Todos os dias às 07:00 (horário de Brasília, UTC-3 = 10:00 UTC)
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+
+jobs:
+  coletar-eventos:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependência do Firebase
+        run: pip install firebase-admin
+
+      - name: Coletar eventos de Goiânia e atualizar Firestore
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+        run: python coletor/coletar_eventos_goiania.py

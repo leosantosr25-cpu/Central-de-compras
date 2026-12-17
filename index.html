@@ -1060,6 +1060,309 @@
             border-radius: 999px !important;
             box-shadow: 2px 2px 0 #1F3A5F !important;
         }
+
+        /* ============================================================
+           ABA LAZER & SOCIAL (INDIVIDUAL) — ESTILOS BASE (SOFT-UI)
+           ============================================================ */
+        .lazer-scope {
+            --lazer-bg: transparent;
+            --lazer-surface: linear-gradient(145deg, #eff3f7, #e0e6ec);
+            --lazer-surface-alt: #dce4ec;
+            --lazer-ink: #1f2a35;
+            --lazer-muted: #5b6878;
+            --lazer-border: rgba(255, 255, 255, 0.78);
+            --lazer-border-w: 1px;
+            --lazer-shadow: 8px 8px 18px #c3cad2, -8px -8px 18px #fafcff;
+            --lazer-shadow-sm: 4px 4px 9px #c4cbd3, -4px -4px 9px #fafcff;
+            --lazer-radius: 22px;
+            --lazer-accent: #467573;
+            --lazer-accent-ink: #ffffff;
+            --lazer-secondary: #2b6cb0;
+            --lazer-danger: #c53030;
+            --lazer-warn: #d97706;
+            --lazer-ok: #2f855a;
+        }
+        .lazer-banner {
+            background: linear-gradient(135deg, #2f4a49 0%, #1f3534 100%);
+            color: #ffffff;
+            border: var(--lazer-border-w) solid rgba(255, 255, 255, 0.18);
+            border-radius: var(--lazer-radius);
+            box-shadow: var(--lazer-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .lazer-card {
+            background: var(--lazer-surface);
+            color: var(--lazer-ink);
+            border: var(--lazer-border-w) solid var(--lazer-border);
+            border-radius: var(--lazer-radius);
+            box-shadow: var(--lazer-shadow);
+        }
+        .lazer-card-alt {
+            background: var(--lazer-surface-alt);
+            color: var(--lazer-ink);
+            border: var(--lazer-border-w) solid var(--lazer-border);
+            border-radius: calc(var(--lazer-radius) - 4px);
+            box-shadow: var(--lazer-shadow-sm);
+        }
+        .lazer-modal {
+            background: #eef3f7;
+            color: var(--lazer-ink);
+            border: var(--lazer-border-w) solid var(--lazer-border);
+            border-radius: var(--lazer-radius);
+            box-shadow: 0 24px 60px rgba(28, 40, 52, 0.28);
+        }
+        .lazer-stat {
+            background: var(--lazer-surface);
+            color: var(--lazer-ink);
+            border: var(--lazer-border-w) solid var(--lazer-border);
+            border-radius: var(--lazer-radius);
+            box-shadow: var(--lazer-shadow-sm);
+            transition: transform .15s ease;
+        }
+        .lazer-stat:hover { transform: translateY(-1px); }
+        .lazer-btn {
+            border-radius: 14px;
+            font-weight: 700;
+            transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+        }
+        .lazer-btn:active { transform: translateY(1px); }
+        .lazer-chip {
+            border-radius: 999px;
+            font-weight: 700;
+            transition: all .15s ease;
+        }
+        .lazer-badge {
+            border-radius: 999px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .lazer-kicker {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: #1f2a35;
+            color: #d3f63f;
+        }
+        .lazer-title {
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.08;
+        }
+        .lazer-bar-track {
+            width: 100%;
+            height: 9px;
+            background: rgba(15, 23, 42, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .lazer-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width .35s ease;
+        }
+
+        /* ============================================================
+           ABA LAZER & SOCIAL — BORDERLANDS (leosantos.r25@gmail.com)
+           ============================================================ */
+        body.tema-comic .lazer-scope {
+            --lazer-bg: #141619;
+            --lazer-surface: #1E2229;
+            --lazer-surface-alt: #141619;
+            --lazer-ink: #F4F1E8;
+            --lazer-muted: #A6ADBA;
+            --lazer-border: #08090B;
+            --lazer-border-w: 3px;
+            --lazer-shadow: 5px 5px 0 #08090B;
+            --lazer-shadow-sm: 3px 3px 0 #08090B;
+            --lazer-radius: 4px;
+            --lazer-accent: #F5B800;
+            --lazer-accent-ink: #141619;
+            --lazer-secondary: #00D8FF;
+            --lazer-danger: #FF4D2E;
+            --lazer-warn: #F5B800;
+            --lazer-ok: #4ADE80;
+            font-family: 'Archivo', system-ui, sans-serif;
+            color: var(--lazer-ink);
+        }
+        body.tema-comic .lazer-scope .lazer-banner {
+            background-color: #141619 !important;
+            background-image:
+                linear-gradient(135deg, rgba(0, 216, 255, 0.12) 0%, rgba(245, 184, 0, 0.14) 60%, transparent 100%),
+                radial-gradient(rgba(245, 184, 0, 0.22) 1.2px, transparent 1.2px) !important;
+            background-size: 100% 100%, 9px 9px !important;
+            color: #F4F1E8 !important;
+            border: 3px solid #08090B !important;
+            border-top: 6px solid #F5B800 !important;
+            border-radius: 4px !important;
+            box-shadow: 6px 6px 0 #08090B !important;
+        }
+        body.tema-comic .lazer-scope .lazer-card,
+        body.tema-comic .lazer-scope .lazer-modal {
+            background: #1E2229 !important;
+            color: #F4F1E8 !important;
+            border: 3px solid #08090B !important;
+            border-radius: 4px !important;
+            box-shadow: 5px 5px 0 #08090B !important;
+        }
+        body.tema-comic .lazer-scope .lazer-card-alt,
+        body.tema-comic .lazer-scope .lazer-stat {
+            background: #141619 !important;
+            color: #F4F1E8 !important;
+            border: 2.5px solid #08090B !important;
+            border-radius: 3px !important;
+            box-shadow: 3px 3px 0 #08090B !important;
+        }
+        body.tema-comic .lazer-scope .lazer-title {
+            font-family: 'Barlow Condensed', 'Bangers', Impact, sans-serif !important;
+            font-style: italic !important;
+            font-weight: 900 !important;
+            letter-spacing: 0.02em !important;
+            text-transform: uppercase;
+        }
+        body.tema-comic .lazer-scope .lazer-kicker {
+            background: #F5B800 !important;
+            color: #141619 !important;
+            border: 2px solid #08090B !important;
+            border-radius: 2px !important;
+            box-shadow: 2px 2px 0 #08090B !important;
+            transform: rotate(-1deg);
+        }
+        body.tema-comic .lazer-scope .lazer-btn {
+            border: 2.5px solid #08090B !important;
+            border-radius: 3px !important;
+            box-shadow: 3px 3px 0 #08090B !important;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        body.tema-comic .lazer-scope .lazer-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #08090B !important;
+        }
+        body.tema-comic .lazer-scope .lazer-chip,
+        body.tema-comic .lazer-scope .lazer-badge {
+            border: 2px solid #08090B !important;
+            border-radius: 3px !important;
+            box-shadow: 2px 2px 0 #08090B !important;
+        }
+        body.tema-comic .lazer-scope .lazer-bar-track {
+            background: #141619 !important;
+            border: 2px solid #08090B !important;
+            border-radius: 2px !important;
+            height: 11px;
+        }
+        body.tema-comic .lazer-scope .lazer-bar-fill {
+            border-radius: 0 !important;
+        }
+        body.tema-comic .lazer-scope input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        body.tema-comic .lazer-scope select,
+        body.tema-comic .lazer-scope textarea {
+            background: #141619 !important;
+            color: #F4F1E8 !important;
+            border: 2px solid #08090B !important;
+            border-radius: 3px !important;
+            box-shadow: 3px 3px 0 #08090B !important;
+        }
+        body.tema-comic .lazer-scope input::placeholder,
+        body.tema-comic .lazer-scope textarea::placeholder {
+            color: #7D8594 !important;
+        }
+        body.tema-comic .lazer-scope input:focus,
+        body.tema-comic .lazer-scope select:focus,
+        body.tema-comic .lazer-scope textarea:focus {
+            box-shadow: 3px 3px 0 #00D8FF !important;
+            border-color: #00D8FF !important;
+        }
+
+        /* ============================================================
+           ABA LAZER & SOCIAL — HORA DE AVENTURA (Ana)
+           ============================================================ */
+        body.tema-aventura .lazer-scope {
+            --lazer-bg: #FFF8E6;
+            --lazer-surface: #FFFDF5;
+            --lazer-surface-alt: #EBF7FF;
+            --lazer-ink: #1F3A5F;
+            --lazer-muted: #4A6384;
+            --lazer-border: #1F3A5F;
+            --lazer-border-w: 3px;
+            --lazer-shadow: 4px 4px 0 #1F3A5F;
+            --lazer-shadow-sm: 3px 3px 0 #1F3A5F;
+            --lazer-radius: 24px;
+            --lazer-accent: #29A8DF;
+            --lazer-accent-ink: #FFFDF5;
+            --lazer-secondary: #FF7EB6;
+            --lazer-danger: #FF7B72;
+            --lazer-warn: #F7C631;
+            --lazer-ok: #6BCB77;
+            font-family: 'Nunito', system-ui, sans-serif;
+            color: var(--lazer-ink);
+        }
+        body.tema-aventura .lazer-scope .lazer-banner {
+            background-color: #BFE6FA !important;
+            background-image:
+                radial-gradient(circle at 12% 24%, rgba(255, 255, 255, 0.72) 14px, transparent 15px),
+                radial-gradient(circle at 16% 18%, rgba(255, 255, 255, 0.72) 18px, transparent 19px),
+                radial-gradient(circle at 88% 22%, rgba(255, 255, 255, 0.55) 16px, transparent 17px),
+                linear-gradient(125deg, #BFE6FA 0%, #FFE4F2 48%, #FFF2B8 82%, #F7C631 100%) !important;
+            color: #1F3A5F !important;
+            border: 3px solid #1F3A5F !important;
+            border-radius: 24px 30px 22px 28px / 28px 22px 30px 24px !important;
+            box-shadow: 5px 5px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .lazer-scope .lazer-card,
+        body.tema-aventura .lazer-scope .lazer-modal {
+            background: #FFFDF5 !important;
+            color: #1F3A5F !important;
+            border: 3px solid #1F3A5F !important;
+            border-radius: 22px 28px 20px 30px / 28px 20px 30px 22px !important;
+            box-shadow: 4px 4px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .lazer-scope .lazer-card-alt,
+        body.tema-aventura .lazer-scope .lazer-stat {
+            background: #EBF7FF !important;
+            color: #1F3A5F !important;
+            border: 2.5px solid #1F3A5F !important;
+            border-radius: 18px 22px 16px 24px / 22px 16px 24px 18px !important;
+            box-shadow: 3px 3px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .lazer-scope .lazer-title {
+            font-family: 'Fredoka', system-ui, sans-serif !important;
+            font-weight: 700 !important;
+        }
+        body.tema-aventura .lazer-scope .lazer-kicker {
+            background: #FF7EB6 !important;
+            color: #1F3A5F !important;
+            border: 2px solid #1F3A5F !important;
+            border-radius: 999px !important;
+            box-shadow: 2px 2px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .lazer-scope .lazer-btn {
+            border: 2.5px solid #1F3A5F !important;
+            border-radius: 16px !important;
+            box-shadow: 3px 3px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .lazer-scope .lazer-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .lazer-scope .lazer-chip,
+        body.tema-aventura .lazer-scope .lazer-badge {
+            border: 2px solid #1F3A5F !important;
+            border-radius: 999px !important;
+            box-shadow: 2px 2px 0 #1F3A5F !important;
+        }
+        body.tema-aventura .lazer-scope .lazer-bar-track {
+            height: 11px;
+            background: #E6F4FC !important;
+            border: 2px solid #1F3A5F !important;
+            border-radius: 999px !important;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased pb-24 md:pb-8">
@@ -1226,17 +1529,19 @@
     <script type="text/babel" src="./modulos/estudos/estudos.jsx"></script>
     <script type="text/babel" src="./modulos/financas.jsx"></script>
     <script type="text/babel" src="./modulos/casa.jsx"></script>
+    <script type="text/babel" src="./modulos/lazer.jsx"></script>
 
     <script type="text/babel">
         const { useState, useEffect } = React;
-        const { CB, Icon, ModuloCompras, ModuloTreinos, ModuloEstudos, ModuloFinancas, ModuloCasa } = window;
+        const { CB, Icon, ModuloCompras, ModuloTreinos, ModuloEstudos, ModuloFinancas, ModuloCasa, ModuloLazer } = window;
 
         const AREAS_HUB = [
             { id: 'compras', nome: 'Compras & Estoque', icone: 'shopping-bag' },
             { id: 'treinos', nome: 'Treinos', icone: 'dumbbell' },
             { id: 'estudos', nome: 'Estudos', icone: 'graduation-cap' },
             { id: 'financas', nome: 'Finanças', icone: 'wallet' },
-            { id: 'casa', nome: 'Casa', icone: 'home' }
+            { id: 'casa', nome: 'Casa', icone: 'home' },
+            { id: 'lazer', nome: 'Lazer & Social', icone: 'sparkles' }
         ];
 
         function MiniTimerGlobal({ timerEstudo, onAbrirEstudos }) {
@@ -1490,7 +1795,7 @@
                         </div>
                     )}
 
-                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos' || moduloAtivo === 'estudos' || moduloAtivo === 'financas' || moduloAtivo === 'casa') ? 'md:pl-[264px]' : ''}>
+                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos' || moduloAtivo === 'estudos' || moduloAtivo === 'financas' || moduloAtivo === 'casa' || moduloAtivo === 'lazer') ? 'md:pl-[264px]' : ''}>
                         <div className="max-w-6xl mx-auto px-4 md:px-7 pt-3 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 whitespace-nowrap">Áreas:</span>
@@ -1592,6 +1897,15 @@
                     )}
                     {moduloAtivo === 'casa' && (
                         <ModuloCasa
+                            user={user}
+                            temaAtivo={temaAtivo}
+                            mostrarToast={mostrarToast}
+                            executar={executar}
+                            sair={sair}
+                        />
+                    )}
+                    {moduloAtivo === 'lazer' && (
+                        <ModuloLazer
                             user={user}
                             temaAtivo={temaAtivo}
                             mostrarToast={mostrarToast}
