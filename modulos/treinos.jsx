@@ -8,67 +8,119 @@ const GRUPOS_MUSCULARES = [
     'Todos', 'Peito', 'Costas', 'Pernas', 'Ombros', 'Bíceps', 'Tríceps', 'Core', 'Cardio', 'Outros'
 ];
 
+const EX_IMG_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+
+const CORES_GRUPO = {
+    Peito: { bg: 'bg-rose-100 text-rose-700', bar: 'bg-rose-500' },
+    Costas: { bg: 'bg-sky-100 text-sky-700', bar: 'bg-sky-500' },
+    Pernas: { bg: 'bg-emerald-100 text-emerald-700', bar: 'bg-emerald-500' },
+    Ombros: { bg: 'bg-amber-100 text-amber-800', bar: 'bg-amber-500' },
+    'Bíceps': { bg: 'bg-violet-100 text-violet-700', bar: 'bg-violet-500' },
+    'Tríceps': { bg: 'bg-indigo-100 text-indigo-700', bar: 'bg-indigo-500' },
+    Core: { bg: 'bg-orange-100 text-orange-700', bar: 'bg-orange-500' },
+    Cardio: { bg: 'bg-teal-100 text-teal-700', bar: 'bg-teal-500' },
+    Outros: { bg: 'bg-slate-100 text-slate-600', bar: 'bg-slate-400' }
+};
+
+const SUPERSET_GRUPOS = {
+    A: { badge: 'bg-violet-100 text-violet-800 border-violet-300', border: 'border-l-4 border-l-violet-500' },
+    B: { badge: 'bg-sky-100 text-sky-800 border-sky-300', border: 'border-l-4 border-l-sky-500' },
+    C: { badge: 'bg-amber-100 text-amber-800 border-amber-300', border: 'border-l-4 border-l-amber-500' },
+    D: { badge: 'bg-rose-100 text-rose-800 border-rose-300', border: 'border-l-4 border-l-rose-500' }
+};
+const PROXIMO_SUPERSET = { '': 'A', A: 'B', B: 'C', C: 'D', D: '' };
+
+function ExercicioThumb({ nome, grupo, img, size = 'sm', onClick }) {
+    const [erro, setErro] = useState(false);
+    const dim = size === 'lg' ? 'w-14 h-14' : size === 'md' ? 'w-12 h-12' : 'w-10 h-10';
+    const cor = (CORES_GRUPO[grupo] || CORES_GRUPO.Outros).bg;
+    if (!img || erro) {
+        return (
+            <div className={`${dim} rounded-xl ${cor} flex flex-col items-center justify-center shrink-0 border border-white/70`} title={grupo || 'Exercício'}>
+                <Icon name="dumbbell" className={size === 'sm' ? 'w-4 h-4' : 'w-5 h-5'} />
+            </div>
+        );
+    }
+    return (
+        <img
+            src={img}
+            alt={nome || 'Exercício'}
+            loading="lazy"
+            onError={() => setErro(true)}
+            onClick={onClick}
+            className={`${dim} rounded-xl object-cover shrink-0 bg-slate-100 border border-white/80 ${onClick ? 'cursor-pointer hover:opacity-90' : ''}`}
+        />
+    );
+}
+
+function obterImgExercicio(ex, todosExercicios) {
+    if (!ex) return '';
+    if (ex.img) return ex.img;
+    const alvo = (todosExercicios || []).find(e => e.id === ex.exercicio_id || normalizar(e.nome) === normalizar(ex.nome));
+    return (alvo && alvo.img) || '';
+}
+
 const CATALOGO_EXERCICIOS_BASE = [
     // Peito
-    { id: 'ex_supino_reto_barra', nome: 'Supino Reto (Barra)', grupo: 'Peito', equipamento: 'Barra' },
-    { id: 'ex_supino_reto_halter', nome: 'Supino Reto (Halteres)', grupo: 'Peito', equipamento: 'Halteres' },
-    { id: 'ex_supino_inclinado_halter', nome: 'Supino Inclinado (Halteres)', grupo: 'Peito', equipamento: 'Halteres' },
-    { id: 'ex_supino_inclinado_barra', nome: 'Supino Inclinado (Barra)', grupo: 'Peito', equipamento: 'Barra' },
-    { id: 'ex_supino_maquina', nome: 'Supino Máquina', grupo: 'Peito', equipamento: 'Máquina' },
-    { id: 'ex_crucifixo_halter', nome: 'Crucifixo (Halteres)', grupo: 'Peito', equipamento: 'Halteres' },
-    { id: 'ex_crucifixo_polia', nome: 'Cross Over / Polia', grupo: 'Peito', equipamento: 'Polia' },
-    { id: 'ex_peck_deck', nome: 'Peck Deck (Voador)', grupo: 'Peito', equipamento: 'Máquina' },
-    { id: 'ex_flexao', nome: 'Flexão de Braço', grupo: 'Peito', equipamento: 'Peso corporal' },
+    { id: 'ex_supino_reto_barra', nome: 'Supino Reto (Barra)', grupo: 'Peito', equipamento: 'Barra', img: EX_IMG_BASE + 'Barbell_Bench_Press_-_Medium_Grip/0.jpg' },
+    { id: 'ex_supino_reto_halter', nome: 'Supino Reto (Halteres)', grupo: 'Peito', equipamento: 'Halteres', img: EX_IMG_BASE + 'Dumbbell_Bench_Press/0.jpg' },
+    { id: 'ex_supino_inclinado_halter', nome: 'Supino Inclinado (Halteres)', grupo: 'Peito', equipamento: 'Halteres', img: EX_IMG_BASE + 'Incline_Dumbbell_Press/0.jpg' },
+    { id: 'ex_supino_inclinado_barra', nome: 'Supino Inclinado (Barra)', grupo: 'Peito', equipamento: 'Barra', img: EX_IMG_BASE + 'Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg' },
+    { id: 'ex_supino_maquina', nome: 'Supino Máquina', grupo: 'Peito', equipamento: 'Máquina', img: EX_IMG_BASE + 'Machine_Bench_Press/0.jpg' },
+    { id: 'ex_crucifixo_halter', nome: 'Crucifixo (Halteres)', grupo: 'Peito', equipamento: 'Halteres', img: EX_IMG_BASE + 'Dumbbell_Flyes/0.jpg' },
+    { id: 'ex_crucifixo_polia', nome: 'Cross Over / Polia', grupo: 'Peito', equipamento: 'Polia', img: EX_IMG_BASE + 'Cable_Crossover/0.jpg' },
+    { id: 'ex_peck_deck', nome: 'Peck Deck (Voador)', grupo: 'Peito', equipamento: 'Máquina', img: EX_IMG_BASE + 'Butterfly/0.jpg' },
+    { id: 'ex_flexao', nome: 'Flexão de Braço', grupo: 'Peito', equipamento: 'Peso corporal', img: EX_IMG_BASE + 'Pushups/0.jpg' },
     // Costas
-    { id: 'ex_puxada_frente', nome: 'Puxada Frontal (Pulley)', grupo: 'Costas', equipamento: 'Polia' },
-    { id: 'ex_barra_fixa', nome: 'Barra Fixa (Pull Up)', grupo: 'Costas', equipamento: 'Peso corporal' },
-    { id: 'ex_remada_curvada', nome: 'Remada Curvada (Barra)', grupo: 'Costas', equipamento: 'Barra' },
-    { id: 'ex_remada_baixa', nome: 'Remada Baixa (Triângulo)', grupo: 'Costas', equipamento: 'Polia' },
-    { id: 'ex_remada_unilateral', nome: 'Remada Unilateral (Serrote)', grupo: 'Costas', equipamento: 'Halteres' },
-    { id: 'ex_remada_maquina', nome: 'Remada Articulada (Máquina)', grupo: 'Costas', equipamento: 'Máquina' },
-    { id: 'ex_pulldown', nome: 'Pulldown na Polia', grupo: 'Costas', equipamento: 'Polia' },
-    { id: 'ex_levantamento_terra', nome: 'Levantamento Terra', grupo: 'Costas', equipamento: 'Barra' },
+    { id: 'ex_puxada_frente', nome: 'Puxada Frontal (Pulley)', grupo: 'Costas', equipamento: 'Polia', img: EX_IMG_BASE + 'Wide-Grip_Lat_Pulldown/0.jpg' },
+    { id: 'ex_barra_fixa', nome: 'Barra Fixa (Pull Up)', grupo: 'Costas', equipamento: 'Peso corporal', img: EX_IMG_BASE + 'Pullups/0.jpg' },
+    { id: 'ex_remada_curvada', nome: 'Remada Curvada (Barra)', grupo: 'Costas', equipamento: 'Barra', img: EX_IMG_BASE + 'Bent_Over_Barbell_Row/0.jpg' },
+    { id: 'ex_remada_baixa', nome: 'Remada Baixa (Triângulo)', grupo: 'Costas', equipamento: 'Polia', img: EX_IMG_BASE + 'Seated_Cable_Rows/0.jpg' },
+    { id: 'ex_remada_unilateral', nome: 'Remada Unilateral (Serrote)', grupo: 'Costas', equipamento: 'Halteres', img: EX_IMG_BASE + 'One-Arm_Dumbbell_Row/0.jpg' },
+    { id: 'ex_remada_maquina', nome: 'Remada Articulada (Máquina)', grupo: 'Costas', equipamento: 'Máquina', img: EX_IMG_BASE + 'Leverage_Iso_Row/0.jpg' },
+    { id: 'ex_pulldown', nome: 'Pulldown na Polia', grupo: 'Costas', equipamento: 'Polia', img: EX_IMG_BASE + 'Straight-Arm_Pulldown/0.jpg' },
+    { id: 'ex_levantamento_terra', nome: 'Levantamento Terra', grupo: 'Costas', equipamento: 'Barra', img: EX_IMG_BASE + 'Barbell_Deadlift/0.jpg' },
     // Pernas
-    { id: 'ex_agachamento_livre', nome: 'Agachamento Livre (Barra)', grupo: 'Pernas', equipamento: 'Barra' },
-    { id: 'ex_agachamento_smith', nome: 'Agachamento no Smith', grupo: 'Pernas', equipamento: 'Máquina' },
-    { id: 'ex_leg_press', nome: 'Leg Press 45°', grupo: 'Pernas', equipamento: 'Máquina' },
-    { id: 'ex_cadeira_extensora', nome: 'Cadeira Extensora', grupo: 'Pernas', equipamento: 'Máquina' },
-    { id: 'ex_mesa_flexora', nome: 'Mesa Flexora', grupo: 'Pernas', equipamento: 'Máquina' },
-    { id: 'ex_cadeira_flexora', nome: 'Cadeira Flexora', grupo: 'Pernas', equipamento: 'Máquina' },
-    { id: 'ex_stiff', nome: 'Stiff (Barra / Halteres)', grupo: 'Pernas', equipamento: 'Barra' },
-    { id: 'ex_afundo', nome: 'Afundo / Passada', grupo: 'Pernas', equipamento: 'Halteres' },
-    { id: 'ex_elevacao_pelvica', nome: 'Elevação Pélvica (Hip Thrust)', grupo: 'Pernas', equipamento: 'Barra' },
-    { id: 'ex_panturrilha_em_pe', nome: 'Panturrilha em Pé', grupo: 'Pernas', equipamento: 'Máquina' },
-    { id: 'ex_panturrilha_sentado', nome: 'Panturrilha Sentado', grupo: 'Pernas', equipamento: 'Máquina' },
+    { id: 'ex_agachamento_livre', nome: 'Agachamento Livre (Barra)', grupo: 'Pernas', equipamento: 'Barra', img: EX_IMG_BASE + 'Barbell_Squat/0.jpg' },
+    { id: 'ex_agachamento_smith', nome: 'Agachamento no Smith', grupo: 'Pernas', equipamento: 'Máquina', img: EX_IMG_BASE + 'Smith_Machine_Squat/0.jpg' },
+    { id: 'ex_leg_press', nome: 'Leg Press 45°', grupo: 'Pernas', equipamento: 'Máquina', img: EX_IMG_BASE + 'Leg_Press/0.jpg' },
+    { id: 'ex_cadeira_extensora', nome: 'Cadeira Extensora', grupo: 'Pernas', equipamento: 'Máquina', img: EX_IMG_BASE + 'Leg_Extensions/0.jpg' },
+    { id: 'ex_mesa_flexora', nome: 'Mesa Flexora', grupo: 'Pernas', equipamento: 'Máquina', img: EX_IMG_BASE + 'Lying_Leg_Curls/0.jpg' },
+    { id: 'ex_cadeira_flexora', nome: 'Cadeira Flexora', grupo: 'Pernas', equipamento: 'Máquina', img: EX_IMG_BASE + 'Seated_Leg_Curl/0.jpg' },
+    { id: 'ex_stiff', nome: 'Stiff (Barra / Halteres)', grupo: 'Pernas', equipamento: 'Barra', img: EX_IMG_BASE + 'Romanian_Deadlift/0.jpg' },
+    { id: 'ex_afundo', nome: 'Afundo / Passada', grupo: 'Pernas', equipamento: 'Halteres', img: EX_IMG_BASE + 'Dumbbell_Lunges/0.jpg' },
+    { id: 'ex_elevacao_pelvica', nome: 'Elevação Pélvica (Hip Thrust)', grupo: 'Pernas', equipamento: 'Barra', img: EX_IMG_BASE + 'Barbell_Hip_Thrust/0.jpg' },
+    { id: 'ex_panturrilha_em_pe', nome: 'Panturrilha em Pé', grupo: 'Pernas', equipamento: 'Máquina', img: EX_IMG_BASE + 'Standing_Calf_Raises/0.jpg' },
+    { id: 'ex_panturrilha_sentado', nome: 'Panturrilha Sentado', grupo: 'Pernas', equipamento: 'Máquina', img: EX_IMG_BASE + 'Seated_Calf_Raise/0.jpg' },
     // Ombros
-    { id: 'ex_desenvolvimento_halter', nome: 'Desenvolvimento (Halteres)', grupo: 'Ombros', equipamento: 'Halteres' },
-    { id: 'ex_desenvolvimento_barra', nome: 'Desenvolvimento Militar (Barra)', grupo: 'Ombros', equipamento: 'Barra' },
-    { id: 'ex_desenvolvimento_maquina', nome: 'Desenvolvimento Máquina', grupo: 'Ombros', equipamento: 'Máquina' },
-    { id: 'ex_elevacao_lateral', nome: 'Elevação Lateral (Halteres)', grupo: 'Ombros', equipamento: 'Halteres' },
-    { id: 'ex_elevacao_lateral_polia', nome: 'Elevação Lateral na Polia', grupo: 'Ombros', equipamento: 'Polia' },
-    { id: 'ex_elevacao_frontal', nome: 'Elevação Frontal', grupo: 'Ombros', equipamento: 'Halteres' },
-    { id: 'ex_face_pull', nome: 'Face Pull (Polia)', grupo: 'Ombros', equipamento: 'Polia' },
-    { id: 'ex_crucifixo_inverso', nome: 'Crucifixo Inverso', grupo: 'Ombros', equipamento: 'Máquina' },
+    { id: 'ex_desenvolvimento_halter', nome: 'Desenvolvimento (Halteres)', grupo: 'Ombros', equipamento: 'Halteres', img: EX_IMG_BASE + 'Dumbbell_Shoulder_Press/0.jpg' },
+    { id: 'ex_desenvolvimento_barra', nome: 'Desenvolvimento Militar (Barra)', grupo: 'Ombros', equipamento: 'Barra', img: EX_IMG_BASE + 'Standing_Military_Press/0.jpg' },
+    { id: 'ex_desenvolvimento_maquina', nome: 'Desenvolvimento Máquina', grupo: 'Ombros', equipamento: 'Máquina', img: EX_IMG_BASE + 'Leverage_Shoulder_Press/0.jpg' },
+    { id: 'ex_elevacao_lateral', nome: 'Elevação Lateral (Halteres)', grupo: 'Ombros', equipamento: 'Halteres', img: EX_IMG_BASE + 'Side_Lateral_Raise/0.jpg' },
+    { id: 'ex_elevacao_lateral_polia', nome: 'Elevação Lateral na Polia', grupo: 'Ombros', equipamento: 'Polia', img: EX_IMG_BASE + 'Cable_Seated_Lateral_Raise/0.jpg' },
+    { id: 'ex_elevacao_frontal', nome: 'Elevação Frontal', grupo: 'Ombros', equipamento: 'Halteres', img: EX_IMG_BASE + 'Front_Dumbbell_Raise/0.jpg' },
+    { id: 'ex_face_pull', nome: 'Face Pull (Polia)', grupo: 'Ombros', equipamento: 'Polia', img: EX_IMG_BASE + 'Face_Pull/0.jpg' },
+    { id: 'ex_crucifixo_inverso', nome: 'Crucifixo Inverso', grupo: 'Ombros', equipamento: 'Máquina', img: EX_IMG_BASE + 'Reverse_Machine_Flyes/0.jpg' },
     // Bíceps
-    { id: 'ex_rosca_direta_barra', nome: 'Rosca Direta (Barra / W)', grupo: 'Bíceps', equipamento: 'Barra' },
-    { id: 'ex_rosca_alternada', nome: 'Rosca Alternada (Halteres)', grupo: 'Bíceps', equipamento: 'Halteres' },
-    { id: 'ex_rosca_martelo', nome: 'Rosca Martelo', grupo: 'Bíceps', equipamento: 'Halteres' },
-    { id: 'ex_rosca_scott', nome: 'Rosca Scott', grupo: 'Bíceps', equipamento: 'Máquina' },
-    { id: 'ex_rosca_polia', nome: 'Rosca na Polia Baixa', grupo: 'Bíceps', equipamento: 'Polia' },
+    { id: 'ex_rosca_direta_barra', nome: 'Rosca Direta (Barra / W)', grupo: 'Bíceps', equipamento: 'Barra', img: EX_IMG_BASE + 'Barbell_Curl/0.jpg' },
+    { id: 'ex_rosca_alternada', nome: 'Rosca Alternada (Halteres)', grupo: 'Bíceps', equipamento: 'Halteres', img: EX_IMG_BASE + 'Dumbbell_Alternate_Bicep_Curl/0.jpg' },
+    { id: 'ex_rosca_martelo', nome: 'Rosca Martelo', grupo: 'Bíceps', equipamento: 'Halteres', img: EX_IMG_BASE + 'Hammer_Curls/0.jpg' },
+    { id: 'ex_rosca_scott', nome: 'Rosca Scott', grupo: 'Bíceps', equipamento: 'Máquina', img: EX_IMG_BASE + 'Preacher_Curl/0.jpg' },
+    { id: 'ex_rosca_polia', nome: 'Rosca na Polia Baixa', grupo: 'Bíceps', equipamento: 'Polia', img: EX_IMG_BASE + 'Cable_Hammer_Curls_-_Rope_Attachment/0.jpg' },
     // Tríceps
-    { id: 'ex_triceps_pulley', nome: 'Tríceps Pulley (Barra/Corda)', grupo: 'Tríceps', equipamento: 'Polia' },
-    { id: 'ex_triceps_testa', nome: 'Tríceps Testa', grupo: 'Tríceps', equipamento: 'Barra' },
-    { id: 'ex_triceps_frances', nome: 'Tríceps Francês', grupo: 'Tríceps', equipamento: 'Halteres' },
-    { id: 'ex_mergulho_paralelas', nome: 'Mergulho em Paralelas', grupo: 'Tríceps', equipamento: 'Peso corporal' },
+    { id: 'ex_triceps_pulley', nome: 'Tríceps Pulley (Barra/Corda)', grupo: 'Tríceps', equipamento: 'Polia', img: EX_IMG_BASE + 'Triceps_Pushdown/0.jpg' },
+    { id: 'ex_triceps_testa', nome: 'Tríceps Testa', grupo: 'Tríceps', equipamento: 'Barra', img: EX_IMG_BASE + 'Lying_Triceps_Press/0.jpg' },
+    { id: 'ex_triceps_frances', nome: 'Tríceps Francês', grupo: 'Tríceps', equipamento: 'Halteres', img: EX_IMG_BASE + 'Standing_Dumbbell_Triceps_Extension/0.jpg' },
+    { id: 'ex_mergulho_paralelas', nome: 'Mergulho em Paralelas', grupo: 'Tríceps', equipamento: 'Peso corporal', img: EX_IMG_BASE + 'Dips_-_Triceps_Version/0.jpg' },
     // Core
-    { id: 'ex_abdominal_supra', nome: 'Abdominal Supra / Crunch', grupo: 'Core', equipamento: 'Peso corporal' },
-    { id: 'ex_prancha', nome: 'Prancha Isométrica', grupo: 'Core', equipamento: 'Peso corporal' },
-    { id: 'ex_abdominal_infra', nome: 'Elevação de Pernas (Infra)', grupo: 'Core', equipamento: 'Peso corporal' },
-    { id: 'ex_abdominal_polia', nome: 'Abdominal na Polia', grupo: 'Core', equipamento: 'Polia' },
+    { id: 'ex_abdominal_supra', nome: 'Abdominal Supra / Crunch', grupo: 'Core', equipamento: 'Peso corporal', img: EX_IMG_BASE + 'Crunches/0.jpg' },
+    { id: 'ex_prancha', nome: 'Prancha Isométrica', grupo: 'Core', equipamento: 'Peso corporal', img: EX_IMG_BASE + 'Plank/0.jpg' },
+    { id: 'ex_abdominal_infra', nome: 'Elevação de Pernas (Infra)', grupo: 'Core', equipamento: 'Peso corporal', img: EX_IMG_BASE + 'Flat_Bench_Lying_Leg_Raise/0.jpg' },
+    { id: 'ex_abdominal_polia', nome: 'Abdominal na Polia', grupo: 'Core', equipamento: 'Polia', img: EX_IMG_BASE + 'Cable_Crunch/0.jpg' },
     // Cardio
-    { id: 'ex_esteira', nome: 'Esteira (Corrida / Caminhada)', grupo: 'Cardio', equipamento: 'Cardio' },
-    { id: 'ex_bicicleta', nome: 'Bicicleta Ergométrica', grupo: 'Cardio', equipamento: 'Cardio' },
-    { id: 'ex_eliptico', nome: 'Elíptico / Transport', grupo: 'Cardio', equipamento: 'Cardio' }
+    { id: 'ex_esteira', nome: 'Esteira (Corrida / Caminhada)', grupo: 'Cardio', equipamento: 'Cardio', img: EX_IMG_BASE + 'Running_Treadmill/0.jpg' },
+    { id: 'ex_bicicleta', nome: 'Bicicleta Ergométrica', grupo: 'Cardio', equipamento: 'Cardio', img: EX_IMG_BASE + 'Bicycling_Stationary/0.jpg' },
+    { id: 'ex_eliptico', nome: 'Elíptico / Transport', grupo: 'Cardio', equipamento: 'Cardio', img: EX_IMG_BASE + 'Elliptical_Trainer/0.jpg' }
 ];
 
 const DIAS_SEMANA_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -141,11 +193,13 @@ function parseHevyCSV(texto) {
     const iWeight = col(['weight_kg', 'weight', 'peso_kg', 'peso']);
     const iReps = col(['reps', 'repeticoes']);
     const iSetType = col(['set_type', 'tipo']);
+    const iSuperset = col(['superset_id', 'superset']);
 
     if (iEx < 0 || iStart < 0) {
         throw new Error('CSV inválido: colunas start_time e exercise_title não encontradas.');
     }
 
+    const letrasSuperset = ['A', 'B', 'C', 'D'];
     const mapaSessoes = new Map();
     for (let r = 1; r < rows.length; r++) {
         const row = rows[r];
@@ -168,15 +222,25 @@ function parseHevyCSV(texto) {
                 duracao_min: durMin,
                 notas: iDesc >= 0 ? (row[iDesc] || '') : '',
                 origem: 'hevy',
+                supersetMap: new Map(),
                 exMap: new Map()
             });
         }
         const sessao = mapaSessoes.get(key);
+        let supersetTag = '';
+        if (iSuperset >= 0 && row[iSuperset] !== undefined && String(row[iSuperset]).trim() !== '') {
+            const rawSS = String(row[iSuperset]).trim();
+            if (!sessao.supersetMap.has(rawSS)) {
+                sessao.supersetMap.set(rawSS, letrasSuperset[sessao.supersetMap.size % letrasSuperset.length]);
+            }
+            supersetTag = sessao.supersetMap.get(rawSS);
+        }
         if (!sessao.exMap.has(exNome)) {
             sessao.exMap.set(exNome, {
                 exercicio_id: `hevy_ex_${slug(exNome)}`,
                 nome: exNome,
                 grupo: 'Outros',
+                superset: supersetTag,
                 series: []
             });
         }
@@ -217,28 +281,69 @@ function parseHevyCSV(texto) {
 
 function tocarAlertaDescanso() {
     try {
-        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]);
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        [0, 0.18].forEach(delay => {
+        if (ctx.state === 'suspended' && ctx.resume) ctx.resume().catch(() => {});
+        const notas = [
+            { delay: 0, freq: 880 },
+            { delay: 0.28, freq: 1046 },
+            { delay: 0.56, freq: 1318 }
+        ];
+        notas.forEach(({ delay, freq }) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.value = 880;
-            gain.gain.setValueAtTime(0.12, ctx.currentTime + delay);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.14);
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.85, ctx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.22);
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(ctx.currentTime + delay);
-            osc.stop(ctx.currentTime + delay + 0.15);
+            osc.stop(ctx.currentTime + delay + 0.24);
         });
     } catch (e) {}
 }
 
+function dispararNotificacaoDescanso(info) {
+    try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const title = 'Descanso finalizado!';
+        const body = (info && info.exercicio)
+            ? `Hora da próxima série de ${info.exercicio}`
+            : 'Hora da próxima série!';
+        if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
+            navigator.serviceWorker.ready.then(reg => {
+                if (reg && reg.showNotification) {
+                    reg.showNotification(title, {
+                        body,
+                        icon: './icon.svg',
+                        badge: './icon.svg',
+                        tag: 'descanso-treino',
+                        renotify: true,
+                        vibrate: [300, 120, 300]
+                    });
+                } else {
+                    new Notification(title, { body, icon: './icon.svg' });
+                }
+            }).catch(() => {
+                try { new Notification(title, { body, icon: './icon.svg' }); } catch (e) {}
+            });
+        } else {
+            new Notification(title, { body, icon: './icon.svg' });
+        }
+    } catch (e) {}
+}
+
+window.notificarFimDescanso = (info) => {
+    tocarAlertaDescanso();
+    dispararNotificacaoDescanso(info);
+};
+
 const PROXIMO_TIPO_SERIE = { normal: 'warmup', warmup: 'failure', failure: 'normal' };
 
-function ModuloTreinos({ user, mostrarToast, executar, sair }) {
+function ModuloTreinos({ user, mostrarToast, executar, sair, descansoTreino: descansoProp, setDescansoTreino: setDescansoProp }) {
     const [loading, setLoading] = useState(true);
     const [erroNuvem, setErroNuvem] = useState('');
     const [abaAtiva, setAbaAtiva] = useState('painel');
@@ -247,6 +352,11 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
     const [rotinas, setRotinas] = useState([]);
     const [sessoes, setSessoes] = useState([]);
     const [exerciciosCustom, setExerciciosCustom] = useState([]);
+    const [metaSemanal, setMetaSemanal] = useState(4);
+
+    const [descansoLocal, setDescansoLocal] = useState(null);
+    const descansoTreino = setDescansoProp ? descansoProp : descansoLocal;
+    const setDescansoTreino = setDescansoProp || setDescansoLocal;
 
     const [treinoAtivo, setTreinoAtivo] = useState(null);
     const [modalRotina, setModalRotina] = useState(null);
@@ -256,6 +366,16 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
 
     const uid = user ? user.uid : null;
     const treinoStorageKey = uid ? `cc2_treino_ativo_${uid}_${escopo}` : null;
+    const metaStorageKey = uid ? `cc2_treino_meta_${uid}_${escopo}` : null;
+
+    useEffect(() => {
+        if (!metaStorageKey) return;
+        try {
+            const salvo = Number(localStorage.getItem(metaStorageKey));
+            if (salvo >= 1 && salvo <= 7) setMetaSemanal(salvo);
+            else setMetaSemanal(4);
+        } catch (e) { setMetaSemanal(4); }
+    }, [metaStorageKey]);
 
     useEffect(() => {
         if (!treinoStorageKey) return;
@@ -304,10 +424,44 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
             CB.subscribeCollection('treinos_exercicios', (d) => {
                 setExerciciosCustom(d.sort((a, b) => (a.nome || '').localeCompare(b.nome || '')));
                 marcar('treinos_exercicios');
-            }, falha, escopo)
+            }, falha, escopo),
+            CB.subscribeCollection('treinos_config', (docs) => {
+                const docMeta = docs.find(x => x.id === 'meta');
+                if (docMeta && Number(docMeta.meta_semanal) >= 1 && Number(docMeta.meta_semanal) <= 7) {
+                    const m = Number(docMeta.meta_semanal);
+                    setMetaSemanal(m);
+                    if (metaStorageKey) {
+                        try { localStorage.setItem(metaStorageKey, String(m)); } catch (e) {}
+                    }
+                }
+            }, () => {}, escopo)
         ];
         return () => unsubs.forEach(u => u());
     }, [uid, escopo]);
+
+    const atualizarMetaSemanal = async (novaMeta) => {
+        const val = Math.max(1, Math.min(7, Number(novaMeta) || 4));
+        setMetaSemanal(val);
+        if (metaStorageKey) {
+            try { localStorage.setItem(metaStorageKey, String(val)); } catch (e) {}
+        }
+        try {
+            await CB.saveDoc('treinos_config', 'meta', { meta_semanal: val }, escopo);
+        } catch (e) {}
+    };
+
+    const iniciarDescanso = (seg, exercicioNome) => {
+        const s = Math.max(5, Number(seg) || 90);
+        setDescansoTreino({
+            fim_ms: Date.now() + s * 1000,
+            duracao_seg: s,
+            exercicio: exercicioNome || '',
+            titulo: (treinoAtivo && treinoAtivo.titulo) || 'Treino',
+            notificado: false
+        });
+    };
+
+    const zerarDescanso = () => setDescansoTreino(null);
 
     const alternarEscopo = (novoEscopo) => {
         if (novoEscopo === escopo) return;
@@ -358,11 +512,18 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
 
         const agora = new Date();
         const seteDiasAtras = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 6);
+        const diffSeg = (agora.getDay() + 6) % 7;
+        const inicioSemana = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - diffSeg);
         const treinos7d = sessoes.filter(s => {
             if (!s.data) return false;
             const [y, m, d] = s.data.split('-').map(Number);
             return new Date(y, m - 1, d) >= seteDiasAtras;
         });
+        const treinosSemanaAtual = sessoes.filter(s => {
+            if (!s.data) return false;
+            const [y, m, d] = s.data.split('-').map(Number);
+            return new Date(y, m - 1, d) >= inicioSemana;
+        }).length;
         const volume7d = treinos7d.reduce((acc, s) => acc + (Number(s.volume_kg) || 0), 0);
 
         // Média por rotina / título (para Agenda Inteligente)
@@ -390,6 +551,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
             totalTreinos,
             duracaoMedia,
             treinos7d: treinos7d.length,
+            treinosSemanaAtual,
             volume7d,
             mediasPorTreino,
             diasContagem
@@ -416,6 +578,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                 exercicio_id: ex.exercicio_id || slug(ex.nome),
                 nome: ex.nome,
                 grupo: ex.grupo || 'Outros',
+                superset: ex.superset || '',
                 descanso_seg: Number(ex.descanso_seg) || 90,
                 series
             };
@@ -438,6 +601,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
             exercicio_id: ex.exercicio_id || slug(ex.nome),
             nome: ex.nome,
             grupo: ex.grupo || 'Outros',
+            superset: ex.superset || '',
             descanso_seg: 90,
             series: (ex.series || []).map(s => ({
                 kg: s.kg || '',
@@ -596,11 +760,28 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                     </div>
                 </div>
 
+                {abaAtiva !== 'ao_vivo' && descansoTreino && (
+                    <div className="mb-4 rounded-2xl p-3 bg-violet-700 text-white flex items-center justify-between gap-3 shadow-lg">
+                        <button onClick={() => setAbaAtiva('ao_vivo')} className="flex items-center gap-2 text-xs font-bold text-left">
+                            <Icon name="clock" className="w-4 h-4" />
+                            <span>
+                                {descansoTreino.notificado
+                                    ? 'Descanso finalizado! Voltar para o treino'
+                                    : `Descanso em andamento${descansoTreino.exercicio ? ` (${descansoTreino.exercicio})` : ''}`}
+                            </span>
+                        </button>
+                        <button onClick={zerarDescanso} className="text-xs px-2 py-0.5 rounded-full bg-white/20 hover:bg-white/30">×</button>
+                    </div>
+                )}
+
                 {abaAtiva === 'painel' && (
                     <PainelTreinos
                         estatisticas={estatisticas}
                         rotinas={rotinas}
                         sessoes={sessoes}
+                        todosExercicios={todosExercicios}
+                        metaSemanal={metaSemanal}
+                        onAlterarMeta={atualizarMetaSemanal}
                         treinoAtivo={treinoAtivo}
                         onIniciarTreino={iniciarTreino}
                         onAbrirAoVivo={() => setAbaAtiva('ao_vivo')}
@@ -614,11 +795,16 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                     <TreinoAoVivoView
                         treinoAtivo={treinoAtivo}
                         setTreinoAtivo={setTreinoAtivo}
+                        todosExercicios={todosExercicios}
                         historicoPorExercicio={historicoPorExercicio}
+                        descansoTreino={descansoTreino}
+                        onIniciarDescanso={iniciarDescanso}
+                        onZerarDescanso={zerarDescanso}
                         onAbrirCatalogo={(cb) => setModalCatalogoEx(() => cb)}
                         onFinalizar={async (sessaoFinal) => {
                             await executar(async () => {
                                 await CB.saveDoc('treinos_sessoes', sessaoFinal.id, sessaoFinal, escopo);
+                                zerarDescanso();
                                 setTreinoAtivo(null);
                                 setAbaAtiva('historico');
                                 mostrarToast(`Treino "${sessaoFinal.titulo}" salvo! (${sessaoFinal.duracao_min} min)`);
@@ -626,6 +812,7 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
                         }}
                         onDescartar={() => {
                             if (confirm('Descartar o treino atual sem salvar?')) {
+                                zerarDescanso();
                                 setTreinoAtivo(null);
                                 setAbaAtiva('painel');
                             }
@@ -740,8 +927,172 @@ function ModuloTreinos({ user, mostrarToast, executar, sair }) {
     );
 }
 
-function PainelTreinos({ estatisticas, rotinas, sessoes, treinoAtivo, onIniciarTreino, onAbrirAoVivo, onNovaFicha, onVerSessao, onImportarHevy }) {
+function MapaCalorTreinos({ sessoes }) {
+    const { semanas, totalDiasTreinados } = useMemo(() => {
+        const mapa = {};
+        sessoes.forEach(s => {
+            if (!s.data) return;
+            if (!mapa[s.data]) mapa[s.data] = { qtd: 0, volume: 0 };
+            mapa[s.data].qtd += 1;
+            mapa[s.data].volume += Number(s.volume_kg) || 0;
+        });
+
+        const hoje = new Date();
+        const hojeZero = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+        const numSemanas = 16;
+        const inicioGrade = new Date(hojeZero);
+        inicioGrade.setDate(hojeZero.getDate() - hojeZero.getDay() - (numSemanas - 1) * 7);
+
+        const cols = [];
+        let diasComTreino = 0;
+        for (let w = 0; w < numSemanas; w++) {
+            const semana = [];
+            for (let d = 0; d < 7; d++) {
+                const dt = new Date(inicioGrade);
+                dt.setDate(inicioGrade.getDate() + w * 7 + d);
+                const iso = fmtLocal(dt);
+                const futuro = dt > hojeZero;
+                const info = mapa[iso] || null;
+                if (info && !futuro) diasComTreino++;
+                let nivel = 0;
+                if (info) {
+                    if (info.volume >= 10000 || info.qtd >= 2) nivel = 4;
+                    else if (info.volume >= 5000) nivel = 3;
+                    else if (info.volume >= 2000) nivel = 2;
+                    else nivel = 1;
+                }
+                semana.push({ iso, futuro, info, nivel });
+            }
+            cols.push(semana);
+        }
+        return { semanas: cols, totalDiasTreinados: diasComTreino };
+    }, [sessoes]);
+
+    const clsNivel = [
+        'bg-slate-200/70',
+        'bg-emerald-200',
+        'bg-emerald-400',
+        'bg-emerald-600',
+        'bg-violet-700'
+    ];
+
+    return (
+        <div className="bg-white rounded-3xl p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                    <h2 className="text-sm font-bold text-slate-800">Mapa de Consistência (16 semanas)</h2>
+                    <p className="text-[11px] text-slate-500">{totalDiasTreinados} dia(s) treinado(s) no período</p>
+                </div>
+                <div className="flex items-center gap-1 text-[10px] text-slate-400">
+                    <span>Menos</span>
+                    {clsNivel.map((c, i) => <span key={i} className={`w-3 h-3 rounded-[3px] ${c}`} />)}
+                    <span>Mais</span>
+                </div>
+            </div>
+            <div className="overflow-x-auto no-scrollbar pb-1">
+                <div className="inline-flex gap-1.5 min-w-max">
+                    {semanas.map((sem, wIdx) => (
+                        <div key={wIdx} className="grid grid-rows-7 gap-1.5">
+                            {sem.map(cell => (
+                                <div
+                                    key={cell.iso}
+                                    title={cell.futuro ? '' : (cell.info ? `${cell.iso}: ${cell.info.qtd} treino(s) • ${Math.round(cell.info.volume).toLocaleString('pt-BR')} kg` : `${cell.iso}: sem treino`)}
+                                    className={`w-3.5 h-3.5 rounded-[4px] transition ${cell.futuro ? 'opacity-20 bg-slate-100' : clsNivel[cell.nivel]}`}
+                                />
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function GraficoGruposSemanais({ sessoes, todosExercicios }) {
+    const [periodo, setPeriodo] = useState(7);
+
+    const dados = useMemo(() => {
+        const agora = new Date();
+        const limite = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - (periodo - 1));
+        const mapaGrupoEx = {};
+        (todosExercicios || []).forEach(e => {
+            if (e && e.nome) mapaGrupoEx[normalizar(e.nome)] = e.grupo || 'Outros';
+        });
+
+        const contagem = {};
+        let totalSeries = 0;
+        sessoes.forEach(s => {
+            if (!s.data) return;
+            const [y, m, d] = s.data.split('-').map(Number);
+            if (new Date(y, m - 1, d) < limite) return;
+            (s.exercicios || []).forEach(ex => {
+                let grp = ex.grupo && ex.grupo !== 'Outros' ? ex.grupo : (mapaGrupoEx[normalizar(ex.nome)] || 'Outros');
+                const seriesValidas = (ex.series || []).filter(st => st.tipo !== 'warmup').length;
+                if (seriesValidas > 0) {
+                    contagem[grp] = (contagem[grp] || 0) + seriesValidas;
+                    totalSeries += seriesValidas;
+                }
+            });
+        });
+
+        const lista = Object.entries(contagem)
+            .map(([grupo, series]) => ({
+                grupo,
+                series,
+                pct: totalSeries > 0 ? Math.round((series / totalSeries) * 100) : 0
+            }))
+            .sort((a, b) => b.series - a.series);
+
+        return { lista, totalSeries };
+    }, [sessoes, todosExercicios, periodo]);
+
+    return (
+        <div className="bg-white rounded-3xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+                <div>
+                    <h2 className="text-sm font-bold text-slate-800">Séries por Grupo Muscular</h2>
+                    <p className="text-[11px] text-slate-500">{dados.totalSeries} série(s) válidas nos últimos {periodo} dias</p>
+                </div>
+                <div className="flex gap-1 bg-slate-100 p-1 rounded-full">
+                    {[7, 30].map(d => (
+                        <button
+                            key={d}
+                            onClick={() => setPeriodo(d)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition ${periodo === d ? 'neu-pill-lime' : 'text-slate-600'}`}
+                        >
+                            {d}d
+                        </button>
+                    ))}
+                </div>
+            </div>
+            {dados.lista.length === 0 ? (
+                <p className="text-xs text-slate-500 text-center py-6">Sem séries registradas neste período.</p>
+            ) : (
+                <div className="space-y-2.5">
+                    {dados.lista.map(item => {
+                        const cor = (CORES_GRUPO[item.grupo] || CORES_GRUPO.Outros).bar;
+                        return (
+                            <div key={item.grupo} className="space-y-1">
+                                <div className="flex justify-between text-xs">
+                                    <span className="font-semibold text-slate-700">{item.grupo}</span>
+                                    <span className="font-bold text-slate-800">{item.series} séries ({item.pct}%)</span>
+                                </div>
+                                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div className={`h-full rounded-full ${cor} transition-all`} style={{ width: `${Math.max(4, item.pct)}%` }} />
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function PainelTreinos({ estatisticas, rotinas, sessoes, todosExercicios, metaSemanal, onAlterarMeta, treinoAtivo, onIniciarTreino, onAbrirAoVivo, onNovaFicha, onVerSessao, onImportarHevy }) {
     const maxDia = Math.max(1, ...estatisticas.diasContagem);
+    const pctMeta = Math.min(100, Math.round((estatisticas.treinosSemanaAtual / Math.max(1, metaSemanal)) * 100));
+    const metaBatida = estatisticas.treinosSemanaAtual >= metaSemanal;
     return (
         <div className="space-y-6">
             {treinoAtivo && (
@@ -763,6 +1114,40 @@ function PainelTreinos({ estatisticas, rotinas, sessoes, treinoAtivo, onIniciarT
                 <CardInd titulo="Volume (7 dias)" valor={`${estatisticas.volume7d.toLocaleString('pt-BR')} kg`} sub="Total levantado" icone="dumbbell" tom="#f5f2ed" onClick={() => {}} />
                 <CardInd titulo="Total Registrado" valor={estatisticas.totalTreinos} sub="Sessões no histórico" icone="award" tom="#eef6f1" onClick={() => {}} />
             </div>
+
+            {/* Meta Semanal (Opção 4) */}
+            <div className="bg-white rounded-3xl p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-2xl neu-icon-btn flex items-center justify-center text-violet-700">
+                            <Icon name="target" className="w-4 h-4" />
+                        </div>
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <h2 className="text-sm font-bold text-slate-800">Meta Semanal</h2>
+                                {metaBatida && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Meta batida!</span>}
+                            </div>
+                            <p className="text-[11px] text-slate-500">
+                                {estatisticas.treinosSemanaAtual} de {metaSemanal} treino(s) concluídos esta semana (Seg–Dom)
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] text-slate-500 mr-1">Ajustar meta:</span>
+                        <button onClick={() => onAlterarMeta(metaSemanal - 1)} className="w-7 h-7 rounded-full neu-icon-btn text-xs font-bold text-slate-700">-</button>
+                        <span className="text-xs font-bold text-slate-800 w-6 text-center">{metaSemanal}</span>
+                        <button onClick={() => onAlterarMeta(metaSemanal + 1)} className="w-7 h-7 rounded-full neu-icon-btn text-xs font-bold text-slate-700">+</button>
+                    </div>
+                </div>
+                <div className="w-full h-3 bg-slate-200/80 rounded-full overflow-hidden">
+                    <div
+                        className={`h-full rounded-full transition-all ${metaBatida ? 'bg-emerald-500' : 'bg-violet-600'}`}
+                        style={{ width: `${pctMeta}%` }}
+                    />
+                </div>
+            </div>
+
+            <MapaCalorTreinos sessoes={sessoes} />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Fichas rápidas */}
@@ -835,6 +1220,8 @@ function PainelTreinos({ estatisticas, rotinas, sessoes, treinoAtivo, onIniciarT
                 </div>
             </div>
 
+            <GraficoGruposSemanais sessoes={sessoes} todosExercicios={todosExercicios} />
+
             {/* Últimas sessões */}
             <div className="bg-white rounded-3xl p-5 space-y-3">
                 <div className="flex items-center justify-between">
@@ -866,22 +1253,26 @@ function PainelTreinos({ estatisticas, rotinas, sessoes, treinoAtivo, onIniciarT
     );
 }
 
-function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, historicoPorExercicio, onAbrirCatalogo, onFinalizar, onDescartar, onIniciarLivre }) {
+function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, todosExercicios, historicoPorExercicio, descansoTreino, onIniciarDescanso, onZerarDescanso, onAbrirCatalogo, onFinalizar, onDescartar, onIniciarLivre }) {
     const [agoraMs, setAgoraMs] = useState(Date.now());
-    const [descansoRestante, setDescansoRestante] = useState(0);
     const [salvando, setSalvando] = useState(false);
+    const [imgAmpliada, setImgAmpliada] = useState(null);
+    const [permNotif, setPermNotif] = useState(() => ('Notification' in window ? Notification.permission : 'denied'));
 
     useEffect(() => {
         if (!treinoAtivo) return;
-        const id = setInterval(() => {
-            setAgoraMs(Date.now());
-            setDescansoRestante(prev => {
-                if (prev === 1) tocarAlertaDescanso();
-                return prev > 0 ? prev - 1 : 0;
-            });
-        }, 1000);
+        setAgoraMs(Date.now());
+        const id = setInterval(() => setAgoraMs(Date.now()), 500);
         return () => clearInterval(id);
     }, [Boolean(treinoAtivo)]);
+
+    const pedirNotificacao = async () => {
+        if (!('Notification' in window)) return;
+        try {
+            const p = await Notification.requestPermission();
+            setPermNotif(p);
+        } catch (e) {}
+    };
 
     if (!treinoAtivo) {
         return (
@@ -893,6 +1284,9 @@ function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, historicoPorExercicio, 
     }
 
     const duracaoSeg = Math.max(0, Math.floor((agoraMs - treinoAtivo.inicio_ms) / 1000));
+    const descansoRestante = (descansoTreino && descansoTreino.fim_ms && !descansoTreino.notificado)
+        ? Math.max(0, Math.ceil((descansoTreino.fim_ms - agoraMs) / 1000))
+        : 0;
 
     const adicionarExercicio = (ex) => {
         const hist = historicoPorExercicio[normalizar(ex.nome)];
@@ -906,9 +1300,18 @@ function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, historicoPorExercicio, 
                 exercicio_id: ex.id,
                 nome: ex.nome,
                 grupo: ex.grupo || 'Outros',
+                img: ex.img || '',
+                superset: '',
                 descanso_seg: 90,
                 series
             }]
+        }));
+    };
+
+    const atualizarExercicio = (exUid, campo, valor) => {
+        setTreinoAtivo(prev => ({
+            ...prev,
+            exercicios: prev.exercicios.map(ex => ex.uid === exUid ? { ...ex, [campo]: valor } : ex)
         }));
     };
 
@@ -919,7 +1322,7 @@ function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, historicoPorExercicio, 
                 if (ex.uid !== exUid) return ex;
                 const novas = ex.series.map((s, i) => i === sIdx ? { ...s, [campo]: valor } : s);
                 if (campo === 'concluida' && valor === true) {
-                    setDescansoRestante(ex.descanso_seg || 90);
+                    onIniciarDescanso(ex.descanso_seg || 90, ex.nome);
                 }
                 return { ...ex, series: novas };
             })
@@ -966,7 +1369,7 @@ function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, historicoPorExercicio, 
                     series_totais++;
                     return { kg, reps, tipo: s.tipo || 'normal', concluida: Boolean(s.concluida) };
                 });
-            return { exercicio_id: ex.exercicio_id, nome: ex.nome, grupo: ex.grupo, series };
+            return { exercicio_id: ex.exercicio_id, nome: ex.nome, grupo: ex.grupo, superset: ex.superset || '', series };
         }).filter(ex => ex.series.length > 0);
 
         const fim = new Date();
@@ -1022,27 +1425,63 @@ function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, historicoPorExercicio, 
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                 <span className="text-[11px] font-semibold text-slate-500 whitespace-nowrap">Timer descanso:</span>
                 {[60, 90, 120, 180].map(seg => (
-                    <button key={seg} onClick={() => setDescansoRestante(seg)} className="neu-icon-btn px-3 py-1 rounded-full text-[11px] font-bold text-slate-700">
+                    <button key={seg} onClick={() => onIniciarDescanso(seg, '')} className="neu-icon-btn px-3 py-1 rounded-full text-[11px] font-bold text-slate-700">
                         {seg}s
                     </button>
                 ))}
                 {descansoRestante > 0 && (
-                    <button onClick={() => setDescansoRestante(0)} className="text-[11px] font-bold text-rose-600 px-2">Zerar</button>
+                    <button onClick={onZerarDescanso} className="text-[11px] font-bold text-rose-600 px-2">Zerar</button>
+                )}
+                {permNotif === 'default' && (
+                    <button onClick={pedirNotificacao} className="ml-auto neu-icon-btn px-3 py-1 rounded-full text-[11px] font-bold text-violet-700 flex items-center gap-1 whitespace-nowrap">
+                        <Icon name="bell" className="w-3 h-3" />
+                        Ativar alertas
+                    </button>
                 )}
             </div>
 
             {treinoAtivo.exercicios.map(ex => {
                 const hist = historicoPorExercicio[normalizar(ex.nome)];
+                const imgUrl = obterImgExercicio(ex, todosExercicios);
+                const ssInfo = ex.superset ? SUPERSET_GRUPOS[ex.superset] : null;
+                const proxSS = PROXIMO_SUPERSET[ex.superset || ''] || '';
                 return (
-                    <div key={ex.uid} className="bg-white rounded-3xl p-4 sm:p-5 space-y-3">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h3 className="text-sm font-bold text-violet-800">{ex.nome}</h3>
-                                <p className="text-[10px] text-slate-500">{ex.grupo} {hist ? `• Recorde: ${hist.melhorKg} kg` : ''}</p>
+                    <div key={ex.uid} className={`bg-white rounded-3xl p-4 sm:p-5 space-y-3 ${ssInfo ? ssInfo.border : ''}`}>
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <ExercicioThumb
+                                    nome={ex.nome}
+                                    grupo={ex.grupo}
+                                    img={imgUrl}
+                                    size="md"
+                                    onClick={imgUrl ? () => setImgAmpliada({ nome: ex.nome, img: imgUrl }) : undefined}
+                                />
+                                <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                        <h3 className="text-sm font-bold text-violet-800 truncate">{ex.nome}</h3>
+                                        {ssInfo && (
+                                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${ssInfo.badge}`}>
+                                                Superset {ex.superset}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-[10px] text-slate-500">{ex.grupo} {hist ? `• Recorde: ${hist.melhorKg} kg` : ''}</p>
+                                </div>
                             </div>
-                            <button onClick={() => removerExercicio(ex.uid)} className="text-rose-600 p-1.5 hover:bg-rose-50 rounded-xl" title="Remover exercício">
-                                <Icon name="trash-2" className="w-4 h-4" />
-                            </button>
+                            <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={() => atualizarExercicio(ex.uid, 'superset', proxSS)}
+                                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition ${ssInfo ? ssInfo.badge + ' border' : 'text-slate-500 hover:bg-slate-100'}`}
+                                    title="Agrupar em Superset (A/B/C/D)"
+                                >
+                                    <Icon name="link" className="w-3.5 h-3.5" />
+                                    <span className="hidden sm:inline">{ex.superset ? `SS ${ex.superset}` : 'Superset'}</span>
+                                </button>
+                                <button onClick={() => removerExercicio(ex.uid)} className="text-rose-600 p-1.5 hover:bg-rose-50 rounded-xl" title="Remover exercício">
+                                    <Icon name="trash-2" className="w-4 h-4" />
+                                </button>
+                            </div>
                         </div>
 
                         <div className="grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-400 uppercase px-1">
@@ -1130,6 +1569,15 @@ function TreinoAoVivoView({ treinoAtivo, setTreinoAtivo, historicoPorExercicio, 
                     Descartar Treino
                 </button>
             </div>
+
+            {imgAmpliada && (
+                <div onClick={() => setImgAmpliada(null)} className="fixed inset-0 bg-black/75 flex items-center justify-center z-[70] p-4 cursor-pointer">
+                    <div className="bg-white rounded-3xl p-3 max-w-sm w-full space-y-2 shadow-2xl">
+                        <img src={imgAmpliada.img} alt={imgAmpliada.nome} className="w-full h-auto rounded-2xl object-contain max-h-[65vh]" />
+                        <p className="text-center text-xs font-bold text-slate-800">{imgAmpliada.nome}</p>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
@@ -1175,6 +1623,121 @@ function FichasView({ rotinas, onNova, onEditar, onExcluir, onIniciar }) {
     );
 }
 
+function GraficoEvolucaoExercicio({ sessoes }) {
+    const exerciciosDisponiveis = useMemo(() => {
+        const cont = {};
+        sessoes.forEach(s => {
+            (s.exercicios || []).forEach(ex => {
+                const k = normalizar(ex.nome);
+                if (!k) return;
+                if (!cont[k]) cont[k] = { chave: k, nome: ex.nome, qtd: 0 };
+                cont[k].qtd++;
+            });
+        });
+        return Object.values(cont).sort((a, b) => b.qtd - a.qtd);
+    }, [sessoes]);
+
+    const [selecionado, setSelecionado] = useState('');
+    const [metrica, setMetrica] = useState('carga'); // 'carga' | '1rm'
+
+    const chaveAtiva = selecionado && exerciciosDisponiveis.some(e => e.chave === selecionado)
+        ? selecionado
+        : (exerciciosDisponiveis[0] ? exerciciosDisponiveis[0].chave : '');
+
+    const pontos = useMemo(() => {
+        if (!chaveAtiva) return [];
+        const lista = [];
+        const ordenadas = [...sessoes].sort((a, b) => (a.inicio_iso || a.data || '').localeCompare(b.inicio_iso || b.data || ''));
+        ordenadas.forEach(s => {
+            const ex = (s.exercicios || []).find(e => normalizar(e.nome) === chaveAtiva);
+            if (!ex) return;
+            let maxCarga = 0;
+            let max1RM = 0;
+            (ex.series || []).forEach(st => {
+                if (st.tipo === 'warmup') return;
+                const kg = Number(st.kg) || 0;
+                const reps = Number(st.reps) || 0;
+                if (kg > maxCarga) maxCarga = kg;
+                const est = reps > 0 ? kg * (1 + reps / 30) : kg;
+                if (est > max1RM) max1RM = est;
+            });
+            const valor = metrica === 'carga' ? maxCarga : Math.round(max1RM);
+            if (valor > 0) lista.push({ data: s.data || '', valor });
+        });
+        return lista;
+    }, [sessoes, chaveAtiva, metrica]);
+
+    if (exerciciosDisponiveis.length === 0) return null;
+
+    const minVal = pontos.length ? Math.min(...pontos.map(p => p.valor)) : 0;
+    const maxVal = pontos.length ? Math.max(...pontos.map(p => p.valor)) : 0;
+    const span = Math.max(1, maxVal - minVal);
+    const W = 520, H = 180, PX = 34, PY = 20;
+    const coords = pontos.map((p, idx) => {
+        const x = pontos.length === 1 ? W / 2 : PX + (idx / (pontos.length - 1)) * (W - PX * 2);
+        const y = pontos.length === 1 ? H / 2 : H - PY - ((p.valor - minVal) / span) * (H - PY * 2);
+        return { ...p, x, y };
+    });
+    const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+    const areaD = coords.length > 1 ? `${pathD} L ${coords[coords.length - 1].x.toFixed(1)} ${(H - PY).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(H - PY).toFixed(1)} Z` : '';
+    const diff = pontos.length >= 2 ? pontos[pontos.length - 1].valor - pontos[0].valor : 0;
+
+    return (
+        <div className="bg-white rounded-3xl p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 className="text-sm font-bold text-slate-800">Evolução por Exercício</h2>
+                    <p className="text-[11px] text-slate-500">Acompanhe sua progressão ao longo das sessões</p>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                    <select
+                        value={chaveAtiva}
+                        onChange={e => setSelecionado(e.target.value)}
+                        className="px-3 py-1.5 rounded-2xl text-xs font-semibold max-w-[210px]"
+                    >
+                        {exerciciosDisponiveis.map(e => (
+                            <option key={e.chave} value={e.chave}>{e.nome} ({e.qtd}x)</option>
+                        ))}
+                    </select>
+                    <div className="flex gap-1 bg-slate-100 p-1 rounded-full">
+                        <button onClick={() => setMetrica('carga')} className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${metrica === 'carga' ? 'neu-pill-lime' : 'text-slate-600'}`}>Carga Máx</button>
+                        <button onClick={() => setMetrica('1rm')} className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${metrica === '1rm' ? 'neu-pill-lime' : 'text-slate-600'}`}>1RM Est.</button>
+                    </div>
+                </div>
+            </div>
+
+            {pontos.length === 0 ? (
+                <p className="text-xs text-slate-500 text-center py-6">Sem séries válidas com carga registrada para este exercício.</p>
+            ) : (
+                <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs px-1">
+                        <span className="text-slate-500">{pontos.length} registro(s) • Mín: <strong>{minVal} kg</strong> • Máx: <strong>{maxVal} kg</strong></span>
+                        {pontos.length >= 2 && (
+                            <span className={`font-bold px-2 py-0.5 rounded-full text-[11px] ${diff >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}`}>
+                                {diff >= 0 ? `+${diff}` : diff} kg no período
+                            </span>
+                        )}
+                    </div>
+                    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-44 overflow-visible">
+                        <line x1={PX} y1={PY} x2={W - PX} y2={PY} stroke="#e2e8f0" strokeDasharray="4 4" />
+                        <line x1={PX} y1={H / 2} x2={W - PX} y2={H / 2} stroke="#e2e8f0" strokeDasharray="4 4" />
+                        <line x1={PX} y1={H - PY} x2={W - PX} y2={H - PY} stroke="#cbd5e1" />
+                        <text x={4} y={PY + 4} fontSize="10" fill="#64748b">{maxVal}</text>
+                        <text x={4} y={H - PY + 4} fontSize="10" fill="#64748b">{minVal}</text>
+                        {areaD && <path d={areaD} fill="#467573" fillOpacity="0.12" />}
+                        {coords.length > 1 && <path d={pathD} fill="none" stroke="#2b4c4b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
+                        {coords.map((c, idx) => (
+                            <circle key={idx} cx={c.x} cy={c.y} r="4.5" fill="#c5f01e" stroke="#2b4c4b" strokeWidth="2">
+                                <title>{`${c.data}: ${c.valor} kg`}</title>
+                            </circle>
+                        ))}
+                    </svg>
+                </div>
+            )}
+        </div>
+    );
+}
+
 function HistoricoTreinosView({ sessoes, historicoPorExercicio, onVerSessao, onRepetir, onExcluir }) {
     const [busca, setBusca] = useState('');
     const filtradas = useMemo(() => {
@@ -1193,6 +1756,7 @@ function HistoricoTreinosView({ sessoes, historicoPorExercicio, onVerSessao, onR
 
     return (
         <div className="space-y-6">
+            <GraficoEvolucaoExercicio sessoes={sessoes} />
             {prs.length > 0 && (
                 <div className="bg-white rounded-3xl p-5 space-y-3">
                     <h2 className="text-sm font-bold text-slate-800">Recordes Pessoais (Top Cargas)</h2>
@@ -1252,6 +1816,7 @@ function CatalogoExerciciosView({ exercicios, historicoPorExercicio, onCriarCust
     const [grupo, setGrupo] = useState('Todos');
     const [novoNome, setNovoNome] = useState('');
     const [novoGrupo, setNovoGrupo] = useState('Peito');
+    const [novoImg, setNovoImg] = useState('');
 
     const filtrados = useMemo(() => {
         const b = normalizar(busca);
@@ -1269,9 +1834,11 @@ function CatalogoExerciciosView({ exercicios, historicoPorExercicio, onCriarCust
             id: `custom_${slug(novoNome)}_${Date.now()}`,
             nome: novoNome.trim(),
             grupo: novoGrupo,
+            img: novoImg.trim(),
             equipamento: 'Personalizado'
         });
         setNovoNome('');
+        setNovoImg('');
     };
 
     return (
@@ -1282,7 +1849,14 @@ function CatalogoExerciciosView({ exercicios, historicoPorExercicio, onCriarCust
                     value={novoNome}
                     onChange={e => setNovoNome(e.target.value)}
                     placeholder="Novo exercício personalizado..."
-                    className="flex-1 min-w-[200px] px-3.5 py-2 rounded-2xl text-xs"
+                    className="flex-1 min-w-[180px] px-3.5 py-2 rounded-2xl text-xs"
+                />
+                <input
+                    type="url"
+                    value={novoImg}
+                    onChange={e => setNovoImg(e.target.value)}
+                    placeholder="URL da imagem (opcional)"
+                    className="flex-1 min-w-[180px] px-3.5 py-2 rounded-2xl text-xs"
                 />
                 <select value={novoGrupo} onChange={e => setNovoGrupo(e.target.value)} className="px-3 py-2 rounded-2xl text-xs">
                     {GRUPOS_MUSCULARES.filter(g => g !== 'Todos').map(g => <option key={g} value={g}>{g}</option>)}
@@ -1315,10 +1889,13 @@ function CatalogoExerciciosView({ exercicios, historicoPorExercicio, onCriarCust
                 {filtrados.map(ex => {
                     const hist = historicoPorExercicio[normalizar(ex.nome)];
                     return (
-                        <div key={ex.id} className="bg-white rounded-2xl p-4 flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                                <p className="text-xs font-bold text-slate-800 truncate">{ex.nome}</p>
-                                <p className="text-[10px] text-slate-500">{ex.grupo} • {ex.equipamento || 'Geral'}</p>
+                        <div key={ex.id} className="bg-white rounded-2xl p-3.5 flex items-center justify-between gap-2.5">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <ExercicioThumb nome={ex.nome} grupo={ex.grupo} img={ex.img} size="sm" />
+                                <div className="min-w-0">
+                                    <p className="text-xs font-bold text-slate-800 truncate">{ex.nome}</p>
+                                    <p className="text-[10px] text-slate-500">{ex.grupo} • {ex.equipamento || 'Geral'}</p>
+                                </div>
                             </div>
                             {hist && hist.melhorKg > 0 && (
                                 <span className="text-[10px] font-bold bg-violet-100 text-violet-800 px-2 py-1 rounded-full shrink-0">
@@ -1445,10 +2022,13 @@ function ModalSelecionarExercicio({ exercicios, onClose, onSelecionar, onCriarCu
                         <button
                             key={ex.id}
                             onClick={() => onSelecionar(ex)}
-                            className="w-full text-left p-2.5 rounded-xl hover:bg-violet-50 border border-slate-100 flex justify-between items-center"
+                            className="w-full text-left p-2 rounded-xl hover:bg-violet-50 border border-slate-100 flex justify-between items-center gap-2.5"
                         >
-                            <span className="text-xs font-bold text-slate-800">{ex.nome}</span>
-                            <span className="text-[10px] text-slate-400">{ex.grupo}</span>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <ExercicioThumb nome={ex.nome} grupo={ex.grupo} img={ex.img} size="sm" />
+                                <span className="text-xs font-bold text-slate-800 truncate">{ex.nome}</span>
+                            </div>
+                            <span className="text-[10px] text-slate-400 shrink-0">{ex.grupo}</span>
                         </button>
                     ))}
                     {busca.trim() && !filtrados.some(e => normalizar(e.nome) === normalizar(busca)) && (
@@ -1552,18 +2132,28 @@ function ModalDetalheSessao({ sessao, onClose, onRepetir, onExcluir }) {
                     <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><Icon name="x" className="w-4 h-4" /></button>
                 </div>
                 <div className="space-y-3">
-                    {(sessao.exercicios || []).map((ex, i) => (
-                        <div key={i} className="p-3 rounded-2xl bg-slate-50 border space-y-1">
-                            <p className="text-xs font-bold text-violet-800">{ex.nome}</p>
-                            <div className="flex flex-wrap gap-1.5">
-                                {(ex.series || []).map((s, idx) => (
-                                    <span key={idx} className="text-[11px] bg-white border px-2 py-0.5 rounded-lg text-slate-700">
-                                        {s.kg}kg × {s.reps}
-                                    </span>
-                                ))}
+                    {(sessao.exercicios || []).map((ex, i) => {
+                        const ssInfo = ex.superset ? SUPERSET_GRUPOS[ex.superset] : null;
+                        return (
+                            <div key={i} className={`p-3 rounded-2xl bg-slate-50 border space-y-1 ${ssInfo ? ssInfo.border : ''}`}>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <p className="text-xs font-bold text-violet-800">{ex.nome}</p>
+                                    {ssInfo && (
+                                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${ssInfo.badge}`}>
+                                            Superset {ex.superset}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                    {(ex.series || []).map((s, idx) => (
+                                        <span key={idx} className="text-[11px] bg-white border px-2 py-0.5 rounded-lg text-slate-700">
+                                            {s.kg}kg × {s.reps}
+                                        </span>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
                 <div className="flex justify-between items-center pt-2 gap-2">
                     <button onClick={onExcluir} className="text-rose-600 text-xs font-bold hover:underline">Excluir treino</button>
