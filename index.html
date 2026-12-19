@@ -1991,16 +1991,18 @@
     <script type="text/babel" src="./modulos/lazer.jsx"></script>
     <script type="text/babel" src="./modulos/rotina/rotina_core.jsx"></script>
     <script type="text/babel" src="./modulos/rotina/rotina.jsx"></script>
+    <script type="text/babel" src="./modulos/dieta.jsx"></script>
 
     <script type="text/babel">
         const { useState, useEffect } = React;
-        const { CB, Icon, ModuloInicio, ModuloCompras, ModuloTreinos, ModuloEstudos, ModuloFinancas, ModuloCasa, ModuloLazer, ModuloRotina } = window;
+        const { CB, Icon, ModuloInicio, ModuloCompras, ModuloTreinos, ModuloEstudos, ModuloFinancas, ModuloCasa, ModuloLazer, ModuloRotina, ModuloDieta } = window;
 
         const AREAS_HUB = [
             { id: 'inicio', nome: 'Início', icone: 'layout-grid' },
             { id: 'rotina', nome: 'Rotina', icone: 'calendar' },
             { id: 'compras', nome: 'Compras & Estoque', icone: 'shopping-bag' },
             { id: 'treinos', nome: 'Treinos', icone: 'dumbbell' },
+            { id: 'dieta', nome: 'Dieta', icone: 'utensils' },
             { id: 'estudos', nome: 'Estudos', icone: 'graduation-cap' },
             { id: 'financas', nome: 'Finanças', icone: 'wallet' },
             { id: 'casa', nome: 'Casa', icone: 'home' },
@@ -2273,7 +2275,7 @@
                         </div>
                     )}
 
-                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos' || moduloAtivo === 'estudos' || moduloAtivo === 'financas' || moduloAtivo === 'casa' || moduloAtivo === 'lazer' || moduloAtivo === 'rotina') ? 'md:pl-[264px]' : ''}>
+                    <div className={(moduloAtivo === 'compras' || moduloAtivo === 'treinos' || moduloAtivo === 'estudos' || moduloAtivo === 'financas' || moduloAtivo === 'casa' || moduloAtivo === 'lazer' || moduloAtivo === 'rotina' || moduloAtivo === 'dieta') ? 'md:pl-[264px]' : ''}>
                         <div className="max-w-6xl mx-auto px-4 md:px-7 pt-3 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 whitespace-nowrap">Áreas:</span>
@@ -2418,6 +2420,16 @@
                             sair={sair}
                             onAbrirModulo={abrirModulo}
                             subAbaInicial={destinoSubAba && destinoSubAba.modulo === 'rotina' ? destinoSubAba : null}
+                        />
+                    )}
+                    {moduloAtivo === 'dieta' && ModuloDieta && (
+                        <ModuloDieta
+                            user={user}
+                            temaAtivo={temaAtivo}
+                            mostrarToast={mostrarToast}
+                            executar={executar}
+                            sair={sair}
+                            subAbaInicial={destinoSubAba && destinoSubAba.modulo === 'dieta' ? destinoSubAba : null}
                         />
                     )}
                     {moduloAtivo !== 'estudos' && (

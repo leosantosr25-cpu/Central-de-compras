@@ -64,8 +64,12 @@ LIMITE_CHAMADAS = int(os.environ.get("LIMITE_CHAMADAS") or 30)
 PAUSA = float(os.environ.get("PAUSA_ENTRE_CHAMADAS") or 2)
 LIMITE_POR_LOJA = int(os.environ.get("LIMITE_POR_LOJA") or 6)
 LOTE_IMAGENS = int(os.environ.get("LOTE_IMAGENS") or 3)
-TEMPO_MAX = float(os.environ.get("TEMPO_MAXIMO_MIN") or 20) * 60
+TEMPO_MAX = float(os.environ.get("TEMPO_MAXIMO_MIN") or 22) * 60
+TIMEOUT_DOWNLOAD = int(os.environ.get("TIMEOUT_DOWNLOAD_S") or 12)
 DIAS_HISTORICO = 7
+
+# Hosts que falharam no download direto / em todos os métodos (evita perder minutos repetindo)
+FALHAS_HOST = {}
 
 PROMPT = (
     "Você lê ofertas de supermercado do Brasil. Extraia TODOS os produtos que tenham preço visível. "
@@ -398,12 +402,18 @@ def baixar_via_urllib(url, referer):
         "Referer": referer,
         "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
     })
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with urllib.request.urlopen(req, timeout=TIMEOUT_DOWNLOAD) as r:
         return validar_imagem(tipo_da_imagem(r.headers, url), r.read())
 
 
 def baixar_imagem(page, url, referer, cache_rede):
     url_limpa = url.replace(" ", "%20")
+    host = urllib.parse.urlparse(url_limpa).netloc.lower()
+    falhas = FALHAS_HOST.setdefault(host, {"direto": 0, "total": 0})
+    if falhas["total"] >= 3:
+        # host bloqueado: já falhou 3 vezes em todos os métodos, não perde mais tempo
+        return None
+    pular_direto = falhas["direto"] >= 2
 
     # 1) Verifica se a imagem já foi capturada no tráfego de rede do navegador
     nome_arquivo = url_limpa.split("?")[0].split("/")[-1]
@@ -414,16 +424,35 @@ def baixar_imagem(page, url, referer, cache_rede):
                 return ok
 
     # 2) Download HTTP direto com urllib (ideal para CloudFront do Assaí e WP do Costa)
-    try:
-        ok = baixar_via_urllib(url_limpa, referer)
-        if ok:
-            return ok
-    except Exception:
-        pass
+    if not pular_direto:
+        try:
+            ok = baixar_via_urllib(url_limpa, referer)
+            if ok:
+                falhas["direto"] = 0
+                falhas["total"] = 0
+                return ok
+        except Exception:
+            pass
 
+    ok = None if pular_direto else _baixar_via_navegador(page, url_limpa, referer)
+    if ok:
+        falhas["total"] = 0
+        return ok
+    falhas["direto"] += 1
+
+    ok = _baixar_via_proxy(page, url_limpa, referer, nome_arquivo)
+    if ok:
+        falhas["total"] = 0
+        return ok
+    falhas["total"] += 1
+    log(f"  ! Não foi possível baixar imagem: {url_limpa[-80:]}")
+    return None
+
+
+def _baixar_via_navegador(page, url_limpa, referer):
     # 3) Download via contexto de rede do Playwright
     try:
-        r = page.request.get(url_limpa, timeout=25000, headers={
+        r = page.request.get(url_limpa, timeout=TIMEOUT_DOWNLOAD * 1000, headers={
             "Referer": referer,
             "User-Agent": USER_AGENT,
             "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
@@ -435,11 +464,14 @@ def baixar_imagem(page, url, referer, cache_rede):
     except Exception:
         pass
 
-    # 4) Fetch dentro da página aberta (usa cookies de sessão / anti-bot do navegador)
+    # 4) Fetch dentro da página aberta (usa cookies de sessão / anti-bot do navegador), com timeout
     try:
-        data_url = page.evaluate("""async (u) => {
+        data_url = page.evaluate("""async ([u, ms]) => {
             try {
-                const res = await fetch(u);
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), ms);
+                const res = await fetch(u, { signal: ctrl.signal });
+                clearTimeout(t);
                 if (!res.ok) return null;
                 const blob = await res.blob();
                 return await new Promise((resolve) => {
@@ -449,7 +481,7 @@ def baixar_imagem(page, url, referer, cache_rede):
                     reader.readAsDataURL(blob);
                 });
             } catch (e) { return null; }
-        }""", url_limpa)
+        }""", [url_limpa, TIMEOUT_DOWNLOAD * 1000])
         if data_url and "," in data_url:
             header, b64 = data_url.split(",", 1)
             corpo = base64.b64decode(b64)
@@ -459,7 +491,10 @@ def baixar_imagem(page, url, referer, cache_rede):
                 return ok
     except Exception:
         pass
+    return None
 
+
+def _baixar_via_proxy(page, url_limpa, referer, nome_arquivo):
     # 5) Fallback via proxies globais (resolve bloqueio de IP dos EUA no Tatico)
     urls_proxy = [
         "https://wsrv.nl/?url=" + urllib.parse.quote(url_limpa, safe=""),
@@ -486,15 +521,13 @@ def baixar_imagem(page, url, referer, cache_rede):
                 loc = p.locator(f'img[src*="{nome_arquivo}"]').first
                 if loc.count() > 0 and loc.is_visible():
                     loc.scroll_into_view_if_needed(timeout=2000)
-                    ok = validar_imagem("image/jpeg", loc.screenshot(type="jpeg", quality=85))
+                    ok = validar_imagem("image/jpeg", loc.screenshot(type="jpeg", quality=85, timeout=5000))
                     if ok:
                         return ok
             except Exception:
                 pass
     except Exception:
         pass
-
-    log(f"  ! Não foi possível baixar imagem: {url_limpa[-80:]}")
     return None
 
 

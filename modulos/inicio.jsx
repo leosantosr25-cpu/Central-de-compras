@@ -88,6 +88,7 @@
             financas: 'art/financas.jpg',
             estudos: 'art/estudos.jpg',
             treinos: 'art/treinos.jpg',
+            dieta: 'art/mascote-dieta.png',
             compras: 'art/compras.jpg',
             casa: 'art/casa.jpg',
             lazer: 'art/lazer.jpg'
@@ -98,6 +99,7 @@
             financas: 'art/financas.jpg',
             estudos: 'art/estudos.jpg',
             treinos: 'art/treinos.jpg',
+            dieta: 'art/mascote-dieta.png',
             compras: 'art/compras.jpg',
             casa: 'art/casa.jpg',
             lazer: 'art/lazer.jpg'
@@ -108,13 +110,14 @@
             financas: 'art/aventura/financas.jpg',
             estudos: 'art/aventura/estudos.jpg',
             treinos: 'art/aventura/treinos.jpg',
+            dieta: 'art/mascote-dieta.png',
             compras: 'art/aventura/compras.jpg',
             casa: 'art/aventura/casa.jpg',
             lazer: 'art/aventura/lazer.jpg'
         }
     };
 
-    const ORDEM_PADRAO = ['rotina', 'financas', 'estudos', 'treinos', 'compras', 'casa', 'lazer'];
+    const ORDEM_PADRAO = ['rotina', 'financas', 'estudos', 'treinos', 'dieta', 'compras', 'casa', 'lazer'];
 
     const MEMBROS_CASA = {
         'leosantos.r25@gmail.com': { id: 'leo', nome: 'Leo' },
@@ -454,6 +457,8 @@
         const [lazerContatos, setLazerContatos] = useState([]);
         const [lazerMensagensLog, setLazerMensagensLog] = useState([]);
         const [lazerGameplay, setLazerGameplay] = useState([]);
+        const [dietaConfig, setDietaConfig] = useState({ agua_meta_ml: 2500, kcal_meta: 2000, bonus_treino_ativo: false, bonus_kcal: 300, bonus_agua_ml: 500 });
+        const [dietaDias, setDietaDias] = useState([]);
 
         // Compartilhados (casa)
         const [shoppingList, setShoppingList] = useState([]);
@@ -503,6 +508,11 @@
                 CB.subscribeCollection('lazer_contatos', (d) => setLazerContatos(d), falhaSilenciosa, escopoPessoal),
                 CB.subscribeCollection('lazer_mensagens_log', (d) => setLazerMensagensLog(d), falhaSilenciosa, escopoPessoal),
                 CB.subscribeCollection('lazer_gameplay', (d) => setLazerGameplay(d), falhaSilenciosa, escopoPessoal),
+                CB.subscribeCollection('dieta_config', (docs) => {
+                    const d = docs.find((x) => x.id === 'principal');
+                    if (d) setDietaConfig((prev) => ({ ...prev, ...d }));
+                }, falhaSilenciosa, escopoPessoal),
+                CB.subscribeCollection('dieta_dias', (d) => setDietaDias(d), falhaSilenciosa, escopoPessoal),
 
                 // Casa (compartilhado)
                 CB.subscribeCollection('shopping_list', (d) => setShoppingList(d), falhaSilenciosa),
@@ -714,10 +724,34 @@
                 });
             }
 
+            // --- DIETA & HIDRATAÇÃO (hoje) ---
+            const diaDietaHoje = dietaDias.find((d) => d.id === hoje) || { agua: [], refeicoes: [] };
+            const dietaTot = window.DietaCore && window.DietaCore.totaisDia
+                ? window.DietaCore.totaisDia(diaDietaHoje)
+                : {
+                    agua: (diaDietaHoje.agua || []).reduce((a, x) => a + Number(x.ml || 0), 0),
+                    kcal: (diaDietaHoje.refeicoes || []).reduce((a, r) => a + Number(r.kcal || 0), 0)
+                };
+            const treinouHojeDieta = treinosSessoes.some((s) => s.data === hoje);
+            const bonusDieta = Boolean(dietaConfig.bonus_treino_ativo && treinouHojeDieta);
+            const metaAguaHoje = Math.max(1, Number(dietaConfig.agua_meta_ml || 2500) + (bonusDieta ? Number(dietaConfig.bonus_agua_ml || 0) : 0));
+            const metaKcalHoje = Math.max(1, Number(dietaConfig.kcal_meta || 2000) + (bonusDieta ? Number(dietaConfig.bonus_kcal || 0) : 0));
+            const pctAguaHoje = Math.min(100, Math.round((dietaTot.agua / metaAguaHoje) * 100));
+            const pctKcalHoje = Math.min(100, Math.round((dietaTot.kcal / metaKcalHoje) * 100));
+
             return {
                 rotina: { pct: pctRotina, feitos: itensFeitos, total: itensTotais, proximoEvHoje, todosPendentes },
                 estudos: { pct: pctEstudos, minFeitos: minEstudados, metaMin: metaEstudoMin, proxCompromisso },
                 treinos: { pct: pctTreinos, feitos: treinosPeriodo.length, meta: metaTreino, ultimoTreino, diasSemTreinar },
+                dieta: {
+                    agua: Math.round(dietaTot.agua || 0),
+                    metaAgua: Math.round(metaAguaHoje),
+                    pctAgua: pctAguaHoje,
+                    kcal: Math.round(dietaTot.kcal || 0),
+                    metaKcal: Math.round(metaKcalHoje),
+                    pctKcal: pctKcalHoje,
+                    refeicoesQtd: (diaDietaHoje.refeicoes || []).length
+                },
                 financas: { totalGanhos, totalVar, totalMercado, fixosConsiderados, totalGasto, saldoLivre, proxFixo, fixosPendentesQtd: fixosPendentes.length },
                 compras: { pctEstoqueOk, qtdLotes: lotesAtivos.length, vencendoQtd: lotesVencendo.length, itensListaQtd, totalMercado },
                 casa: { pctCasaOk, atrasadasQtd: tarefasAtrasadas.length, totalTarefas: tarefasComDias.length, tarefaMaisUrgente, casaComprasPendentes },
@@ -727,7 +761,7 @@
         }, [
             periodo, hoje, inicioSem, fimSem, mesAtual,
             agendaEventos, rotinaTodo, estudosSessoes, estudosConfig, estudosCompromissos,
-            treinosSessoes, treinosConfig, financasFixos, financasGanhos, financasGastos, purchases,
+            treinosSessoes, treinosConfig, dietaConfig, dietaDias, financasFixos, financasGanhos, financasGastos, purchases,
             productExpiration, shoppingList, casaTarefas, casaCompras,
             lazerConfig, lazerMidia, lazerRoles, lazerGameplay, lazerMensagensLog, lazerContatos, eventosGyn
         ]);
@@ -747,6 +781,22 @@
                     try { localStorage.setItem(`cc2_inicio_ordem_${uid}`, JSON.stringify(next)); } catch (e) {}
                 }
                 return next;
+            });
+        };
+
+        const adicionarAguaRapido = async () => {
+            const atual = dietaDias.find((d) => d.id === hoje) || { agua: [], refeicoes: [] };
+            const d = new Date();
+            const hora = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            const novoReg = { id: `ag_${Date.now()}`, ml: 250, hora };
+            await executar(async () => {
+                await CB.saveDoc('dieta_dias', hoje, {
+                    data: hoje,
+                    agua: [...(atual.agua || []), novoReg],
+                    refeicoes: atual.refeicoes || [],
+                    atualizado_em: new Date().toISOString()
+                }, escopoPessoal);
+                mostrarToast('💧 +250 ml de água registrado!');
             });
         };
 
@@ -1043,6 +1093,29 @@
                     { label: '▶ Treinar', onClick: () => onAbrirModulo('treinos', 'ao_vivo'), destaque: true }
                 ]
             },
+            dieta: {
+                id: 'dieta',
+                nome: 'Dieta & Hidratação',
+                icone: 'utensils',
+                arte: artes.dieta,
+                badge: resumo.dieta.pctAgua >= 100
+                    ? { txt: 'ÁGUA OK', bg: palette.okBg, cor: palette.ok }
+                    : { txt: `${resumo.dieta.pctAgua}% ÁGUA`, bg: palette.warnBg, cor: palette.warn },
+                donut: {
+                    pct: resumo.dieta.pctKcal,
+                    cor: resumo.dieta.kcal > resumo.dieta.metaKcal ? palette.danger : palette.anelTreinos,
+                    valorCentro: `${resumo.dieta.kcal}`,
+                    subCentro: `/${resumo.dieta.metaKcal} kcal`
+                },
+                linhas: [
+                    `Água: ${resumo.dieta.agua} / ${resumo.dieta.metaAgua} ml (${resumo.dieta.pctAgua}%)`,
+                    `Calorias: ${resumo.dieta.kcal} / ${resumo.dieta.metaKcal} kcal · ${resumo.dieta.refeicoesQtd} refeição(ões)`
+                ],
+                acoes: [
+                    { label: '💧 +250ml', onClick: adicionarAguaRapido, destaque: true },
+                    { label: 'Cardápio', onClick: () => onAbrirModulo('dieta', 'cardapio') }
+                ]
+            },
             compras: {
                 id: 'compras',
                 nome: 'Compras & Estoque',
@@ -1247,13 +1320,13 @@
                     </section>
                 )}
 
-                {/* ==================== BENTO GRID DOS 7 MÓDULOS ==================== */}
+                {/* ==================== BENTO GRID DOS 8 MÓDULOS ==================== */}
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
                     {ordemCards.map((id, idx) => {
                         const card = cardsMap[id];
                         if (!card) return null;
-                        const spanClass = idx < 3 ? 'lg:col-span-4' : 'lg:col-span-3';
-                        const capaAltura = idx < 3 ? 'h-28' : 'h-24';
+                        const spanClass = 'lg:col-span-3';
+                        const capaAltura = 'h-24';
 
                         return (
                             <div
@@ -1270,11 +1343,11 @@
                                 className={`inicio-card ${spanClass} overflow-hidden flex flex-col justify-between cursor-pointer group transition-transform duration-200 hover:-translate-y-0.5`}
                             >
                                 {/* Capa com arte do módulo */}
-                                <div className={`relative ${capaAltura} w-full overflow-hidden`}>
+                                <div className={`relative ${capaAltura} w-full overflow-hidden ${card.id === 'dieta' ? 'bg-gradient-to-br from-emerald-50 to-lime-100' : ''}`}>
                                     <img
                                         src={card.arte}
                                         alt={card.nome}
-                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        className={`w-full h-full ${card.id === 'dieta' ? 'object-contain p-1.5' : 'object-cover'} transition-transform duration-500 group-hover:scale-105`}
                                     />
                                     <div
                                         className="absolute inset-0"
