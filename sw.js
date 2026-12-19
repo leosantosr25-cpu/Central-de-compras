@@ -22,6 +22,19 @@ self.addEventListener('message', (event) => {
                 vibrate: [300, 120, 300, 120, 300]
             })
         );
+    } else if (event.data && event.data.type === 'SHOW_WATER_REMINDER') {
+        const title = event.data.title || 'Hora de beber água!';
+        const body = event.data.body || 'Você ainda não bateu sua meta de hidratação hoje.';
+        event.waitUntil(
+            self.registration.showNotification(title, {
+                body,
+                icon: './art/mascote-dieta.png',
+                badge: './icon.svg',
+                tag: 'lembrete-agua',
+                renotify: true,
+                vibrate: [200, 100, 200]
+            })
+        );
     }
 });
 

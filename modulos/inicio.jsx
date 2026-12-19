@@ -738,6 +738,19 @@
             const metaKcalHoje = Math.max(1, Number(dietaConfig.kcal_meta || 2000) + (bonusDieta ? Number(dietaConfig.bonus_kcal || 0) : 0));
             const pctAguaHoje = Math.min(100, Math.round((dietaTot.agua / metaAguaHoje) * 100));
             const pctKcalHoje = Math.min(100, Math.round((dietaTot.kcal / metaKcalHoje) * 100));
+            const statusAgua = window.DietaCore && window.DietaCore.calcularStatusLembreteAgua
+                ? window.DietaCore.calcularStatusLembreteAgua(diaDietaHoje, dietaConfig, bonusDieta)
+                : null;
+            if (statusAgua && statusAgua.deveNotificar) {
+                alertas.unshift({
+                    id: 'alerta_agua',
+                    tipo: 'warn',
+                    icone: 'droplet',
+                    texto: `Beber água: faltam ${statusAgua.faltamMl} ml`,
+                    modulo: 'dieta',
+                    subAba: 'hoje'
+                });
+            }
 
             return {
                 rotina: { pct: pctRotina, feitos: itensFeitos, total: itensTotais, proximoEvHoje, todosPendentes },
@@ -788,7 +801,7 @@
             const atual = dietaDias.find((d) => d.id === hoje) || { agua: [], refeicoes: [] };
             const d = new Date();
             const hora = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-            const novoReg = { id: `ag_${Date.now()}`, ml: 250, hora };
+            const novoReg = { id: `ag_${Date.now()}`, ml: 250, hora, ts: Date.now() };
             await executar(async () => {
                 await CB.saveDoc('dieta_dias', hoje, {
                     data: hoje,

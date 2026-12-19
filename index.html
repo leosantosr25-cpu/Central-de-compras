@@ -2444,6 +2444,9 @@
                         visivel={moduloAtivo !== 'treinos'}
                         onAbrirTreinos={() => setModuloAtivo('treinos')}
                     />
+                    {window.MonitorLembreteAguaGlobal && (
+                        <window.MonitorLembreteAguaGlobal user={user} mostrarToast={mostrarToast} />
+                    )}
                 </>
             );
         }

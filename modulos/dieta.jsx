@@ -7,7 +7,7 @@
 
     // ==================== CONSTANTES ====================
     const MASCOTE_SRC = 'art/mascote-dieta.png';
-    const MASCOTE_NOME = 'Capi';
+    const MASCOTE_NOME = 'Nutri';
 
     const TIPOS_REFEICAO = [
         { id: 'cafe', label: 'Café da manhã', curto: 'Café', icone: '☕' },
@@ -40,7 +40,11 @@
         restricoes: '',
         bonus_treino_ativo: false,
         bonus_kcal: 300,
-        bonus_agua_ml: 500
+        bonus_agua_ml: 500,
+        lembrete_agua_ativo: true,
+        lembrete_agua_intervalo_h: 3,
+        lembrete_agua_inicio_h: 8,
+        lembrete_agua_fim_h: 22
     };
 
     const FRASES_FOTO = [
@@ -134,6 +138,67 @@
 
     const temGeminiKey = () => { try { return Boolean((localStorage.getItem('gemini_api_key') || '').trim()); } catch (e) { return false; } };
 
+    // ==================== NOTIFICAÇÕES DE HIDRATAÇÃO ====================
+    const statusPermissaoNotif = () => {
+        if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
+        return Notification.permission; // 'default' | 'granted' | 'denied'
+    };
+
+    const pedirPermissaoNotif = async () => {
+        if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
+        if (Notification.permission === 'granted') return 'granted';
+        if (Notification.permission === 'denied') return 'denied';
+        try { return await Notification.requestPermission(); } catch (e) { return 'denied'; }
+    };
+
+    const dispararNotificacaoAgua = async (titulo, corpo) => {
+        if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return false;
+        try {
+            if ('serviceWorker' in navigator) {
+                const reg = await navigator.serviceWorker.ready;
+                if (reg && reg.active) {
+                    reg.active.postMessage({ type: 'SHOW_WATER_REMINDER', title: titulo, body: corpo });
+                    return true;
+                }
+            }
+        } catch (e) {}
+        try {
+            new Notification(titulo, { body: corpo, icon: './art/mascote-dieta.png', badge: './icon.svg', tag: 'lembrete-agua' });
+            return true;
+        } catch (e) { return false; }
+    };
+
+    const calcularStatusLembreteAgua = (diaHoje, cfg, bonusTreino = false, agora = new Date()) => {
+        const c = { ...CONFIG_PADRAO, ...(cfg || {}) };
+        const ativo = c.lembrete_agua_ativo !== false;
+        const intervaloH = Math.max(1, Math.min(12, num(c.lembrete_agua_intervalo_h) || 3));
+        const inicioH = Math.max(0, Math.min(23, c.lembrete_agua_inicio_h === undefined ? 8 : num(c.lembrete_agua_inicio_h)));
+        const fimH = Math.max(inicioH + 1, Math.min(24, c.lembrete_agua_fim_h === undefined ? 22 : num(c.lembrete_agua_fim_h)));
+        const horaAtual = agora.getHours() + agora.getMinutes() / 60;
+        const dentroJanela = horaAtual >= inicioH && horaAtual < fimH;
+        const meta = Math.max(1, num(c.agua_meta_ml || 2500) + (bonusTreino ? num(c.bonus_agua_ml || 0) : 0));
+        const regs = (diaHoje && Array.isArray(diaHoje.agua)) ? diaHoje.agua : [];
+        const agua = regs.reduce((a, x) => a + num(x.ml), 0);
+        const faltamMl = Math.max(0, Math.round(meta - agua));
+
+        let refMs = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), Math.floor(inicioH), 0, 0).getTime();
+        if (regs.length > 0) {
+            const ult = regs[regs.length - 1];
+            if (ult && ult.ts) {
+                refMs = Number(ult.ts);
+            } else if (ult && ult.hora) {
+                const [hh, mm] = String(ult.hora).split(':').map(Number);
+                if (isFinite(hh) && isFinite(mm)) {
+                    refMs = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), hh, mm, 0).getTime();
+                }
+            }
+        }
+        const minutosDesdeUltima = Math.max(0, Math.floor((agora.getTime() - refMs) / 60000));
+        const intervaloMin = intervaloH * 60;
+        const deveNotificar = ativo && dentroJanela && faltamMl > 0 && minutosDesdeUltima >= intervaloMin;
+        return { ativo, dentroJanela, faltamMl, agua: Math.round(agua), meta: Math.round(meta), minutosDesdeUltima, intervaloH, intervaloMin, inicioH, fimH, deveNotificar };
+    };
+
     const PROMPT_NUTRI = `Você é um nutricionista brasileiro especialista em estimar porções e composição nutricional (use como referência a Tabela TACO/TBCA).
 Identifique CADA alimento separadamente (ex: arroz, feijão, frango grelhado, salada, molho, óleo visível).
 Para cada item estime a porção em gramas e os valores nutricionais PARA AQUELA PORÇÃO.
@@ -179,7 +244,7 @@ Nomes em português, números sem unidade.`;
         const [erro, setErro] = useState(false);
         const anim = modo === 'festa' ? 'dieta-festa' : modo === 'pulso' ? 'dieta-pulso' : modo === 'parado' ? '' : 'dieta-flutuar';
         if (erro) {
-            return <div className={`${className} ${anim} flex items-center justify-center text-5xl select-none`} title={titulo || MASCOTE_NOME}>🦫</div>;
+            return <div className={`${className} ${anim} flex items-center justify-center text-5xl select-none`} title={titulo || MASCOTE_NOME}>🐿️</div>;
         }
         return (
             <img
@@ -608,7 +673,7 @@ Nomes em português, números sem unidade.`;
             const atual = (diasRef.current[dataSel] && diasRef.current[dataSel].agua) || [];
             const antes = atual.reduce((a, x) => a + num(x.ml), 0);
             executar(async () => {
-                await salvarDia(dataSel, { agua: [...atual, { id: novoId('ag'), ml: v, hora: horaAgora() }] });
+                await salvarDia(dataSel, { agua: [...atual, { id: novoId('ag'), ml: v, hora: horaAgora(), ts: Date.now() }] });
                 if (antes < metas.agua && antes + v >= metas.agua) mostrarToast(`💧 Meta de água batida! ${MASCOTE_NOME} está orgulhoso.`);
                 else mostrarToast(`+${v} ml de água`);
             }, 'Não foi possível registrar a água.');
@@ -801,9 +866,11 @@ Nomes em português, números sem unidade.`;
                     {aba === 'hoje' && (
                         <AbaHoje
                             dataSel={dataSel} setDataSel={setDataSel}
-                            dia={diaAtual} tot={totHoje} metas={metas}
+                            dia={diaAtual} tot={totHoje} metas={metas} config={config}
                             pctAgua={pctAgua} pctKcal={pctKcal}
                             addAgua={addAgua} desfazerAgua={desfazerAgua} removerAgua={removerAgua}
+                            mostrarToast={mostrarToast}
+                            onIrMetas={() => setAba('historico')}
                             onRegistrar={() => setModalRegistrar(true)}
                             onEditar={(ref) => setRevisao({ inicial: ref, modo: 'refeicao', iso: dataSel })}
                             onRemover={removerRefeicao}
@@ -835,7 +902,7 @@ Nomes em português, números sem unidade.`;
                     )}
 
                     {aba === 'historico' && (
-                        <AbaHistorico dias={dias} config={config} metasDoDia={metasDoDia} onSalvarConfig={salvarConfig} />
+                        <AbaHistorico dias={dias} config={config} metasDoDia={metasDoDia} onSalvarConfig={salvarConfig} mostrarToast={mostrarToast} />
                     )}
                 </main>
 
@@ -884,13 +951,29 @@ Nomes em português, números sem unidade.`;
     }
 
     // ==================== ABA HOJE ====================
-    function AbaHoje({ dataSel, setDataSel, dia, tot, metas, pctAgua, pctKcal, addAgua, desfazerAgua, removerAgua, onRegistrar, onEditar, onRemover, onFavoritar }) {
+    function AbaHoje({ dataSel, setDataSel, dia, tot, metas, config, pctAgua, pctKcal, addAgua, desfazerAgua, removerAgua, mostrarToast, onIrMetas, onRegistrar, onEditar, onRemover, onFavoritar }) {
         const [customMl, setCustomMl] = useState('');
         const [mostrarCustom, setMostrarCustom] = useState(false);
         const [expandido, setExpandido] = useState({});
+        const [permNotif, setPermNotif] = useState(statusPermissaoNotif);
         const ehHoje = dataSel === hojeISO();
         const restante = Math.max(0, metas.kcal - tot.kcal);
         const aguaBatida = pctAgua >= 100;
+        const lembreteAtivo = config && config.lembrete_agua_ativo !== false;
+        const intervaloH = Math.max(1, num(config && config.lembrete_agua_intervalo_h) || 3);
+
+        const ativarLembreteRapido = async () => {
+            const res = await pedirPermissaoNotif();
+            setPermNotif(res);
+            if (res === 'granted') {
+                await dispararNotificacaoAgua('💧 Lembrete de água ativado!', `${MASCOTE_NOME} vai te lembrar a cada ${intervaloH}h se a meta não estiver batida.`);
+                mostrarToast(`🔔 Lembrete a cada ${intervaloH}h ativado!`);
+            } else if (res === 'denied') {
+                mostrarToast('Notificações bloqueadas no navegador. Libere nas configurações do site.', 'erro');
+            } else {
+                mostrarToast('Este navegador não suporta notificações.', 'erro');
+            }
+        };
 
         const refsPorTipo = TIPOS_REFEICAO.map((t) => ({
             ...t,
@@ -913,9 +996,22 @@ Nomes em português, números sem unidade.`;
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {/* Hidratação */}
                     <section className="neu-card rounded-[26px] p-5 space-y-4">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
                             <h3 className="text-sm font-extrabold flex items-center gap-2"><Icon name="droplet" className="w-4 h-4" /> Hidratação</h3>
-                            {metas.bonus && <span className="dieta-chip bg-lime-100 text-lime-800">🏋️ Dia de treino</span>}
+                            <div className="flex items-center gap-1.5">
+                                {metas.bonus && <span className="dieta-chip bg-lime-100 text-lime-800">🏋️ Dia de treino</span>}
+                                {permNotif !== 'unsupported' && (
+                                    permNotif !== 'granted' ? (
+                                        <button type="button" onClick={ativarLembreteRapido} className="dieta-chip neu-icon-btn text-[10px]" title="Ativar lembretes de água">
+                                            <Icon name="bell" className="w-3 h-3" /> Ativar {intervaloH}h
+                                        </button>
+                                    ) : (
+                                        <button type="button" onClick={onIrMetas} className={`dieta-chip text-[10px] ${lembreteAtivo ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-500'}`} title="Configurar lembrete de água">
+                                            <Icon name="bell" className="w-3 h-3" /> {lembreteAtivo ? `A cada ${intervaloH}h` : 'Off'}
+                                        </button>
+                                    )
+                                )}
+                            </div>
                         </div>
                         <div className="flex items-center gap-5">
                             <div className="relative">
@@ -930,7 +1026,7 @@ Nomes em português, números sem unidade.`;
                                 <p className="text-3xl font-extrabold tracking-tight">{(tot.agua / 1000).toFixed(2).replace('.', ',')}<span className="text-base font-bold text-slate-500"> L</span></p>
                                 <p className="text-xs text-slate-500 font-semibold">de {(metas.agua / 1000).toFixed(2).replace('.', ',')} L {metas.bonus && <span className="text-lime-700">(com bônus de treino)</span>}</p>
                                 <p className="text-xs font-bold" style={{ color: aguaBatida ? 'var(--d-g)' : 'var(--d-agua)' }}>
-                                    {aguaBatida ? '🎉 Meta batida! Capi aprova.' : `Faltam ${r0(metas.agua - tot.agua)} ml`}
+                                    {aguaBatida ? `🎉 Meta batida! ${MASCOTE_NOME} aprova.` : `Faltam ${r0(metas.agua - tot.agua)} ml`}
                                 </p>
                             </div>
                         </div>
@@ -1456,10 +1552,24 @@ Valores nutricionais por porção individual. Quantidades usadas na MESMA unidad
     }
 
     // ==================== ABA HISTÓRICO & METAS ====================
-    function AbaHistorico({ dias, config, metasDoDia, onSalvarConfig }) {
+    function AbaHistorico({ dias, config, metasDoDia, onSalvarConfig, mostrarToast }) {
         const [janela, setJanela] = useState(7);
         const [form, setForm] = useState(config);
+        const [permNotif, setPermNotif] = useState(statusPermissaoNotif);
         useEffect(() => { setForm(config); }, [config]);
+
+        const testarNotificacao = async () => {
+            const res = await pedirPermissaoNotif();
+            setPermNotif(res);
+            if (res === 'granted') {
+                await dispararNotificacaoAgua('💧 Hora de beber água!', `${MASCOTE_NOME} passando para lembrar da sua hidratação!`);
+                if (mostrarToast) mostrarToast('Notificação de teste enviada!');
+            } else if (res === 'denied') {
+                if (mostrarToast) mostrarToast('Notificações bloqueadas no navegador. Libere nas configurações do site.', 'erro');
+            } else {
+                if (mostrarToast) mostrarToast('Este navegador não suporta notificações.', 'erro');
+            }
+        };
 
         const serie = useMemo(() => {
             const hoje = hojeISO();
@@ -1572,7 +1682,11 @@ Valores nutricionais por porção individual. Quantidades usadas na MESMA unidad
                                 agua_meta_ml: r0(form.agua_meta_ml), kcal_meta: r0(form.kcal_meta),
                                 proteina_meta: r0(form.proteina_meta), carbo_meta: r0(form.carbo_meta), gordura_meta: r0(form.gordura_meta),
                                 peso_kg: form.peso_kg === '' ? '' : r1(form.peso_kg), objetivo: form.objetivo, restricoes: String(form.restricoes || '').trim(),
-                                bonus_treino_ativo: Boolean(form.bonus_treino_ativo), bonus_kcal: r0(form.bonus_kcal), bonus_agua_ml: r0(form.bonus_agua_ml)
+                                bonus_treino_ativo: Boolean(form.bonus_treino_ativo), bonus_kcal: r0(form.bonus_kcal), bonus_agua_ml: r0(form.bonus_agua_ml),
+                                lembrete_agua_ativo: form.lembrete_agua_ativo !== false,
+                                lembrete_agua_intervalo_h: Math.max(1, Math.min(12, r0(form.lembrete_agua_intervalo_h) || 3)),
+                                lembrete_agua_inicio_h: Math.max(0, Math.min(23, form.lembrete_agua_inicio_h === '' ? 8 : r0(form.lembrete_agua_inicio_h))),
+                                lembrete_agua_fim_h: Math.max(1, Math.min(24, form.lembrete_agua_fim_h === '' ? 22 : r0(form.lembrete_agua_fim_h)))
                             });
                         }}
                     >
@@ -1641,6 +1755,39 @@ Valores nutricionais por porção individual. Quantidades usadas na MESMA unidad
                             )}
                         </div>
 
+                        <div className="rounded-2xl bg-black/5 p-3 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <label className="flex items-center gap-2 text-xs font-bold">
+                                    <input type="checkbox" checked={form.lembrete_agua_ativo !== false} onChange={(e) => setF('lembrete_agua_ativo', e.target.checked)} className="w-4 h-4 accent-sky-600" />
+                                    🔔 Lembrete de beber água (quando a meta ainda não foi batida)
+                                </label>
+                                <button type="button" onClick={testarNotificacao} className="dieta-chip neu-icon-btn text-[10px]">
+                                    <Icon name="bell" className="w-3 h-3" /> {permNotif === 'granted' ? 'Testar notificação' : 'Ativar notificações'}
+                                </button>
+                            </div>
+                            {form.lembrete_agua_ativo !== false && (
+                                <div className="grid grid-cols-3 gap-2">
+                                    <label className="space-y-1">
+                                        <span className="text-[11px] font-bold text-slate-500">A cada (horas)</span>
+                                        <input type="number" min="1" max="12" className="w-full text-xs px-3 py-2 rounded-xl" value={form.lembrete_agua_intervalo_h ?? 3} onChange={(e) => setF('lembrete_agua_intervalo_h', e.target.value)} />
+                                    </label>
+                                    <label className="space-y-1">
+                                        <span className="text-[11px] font-bold text-slate-500">Das (h)</span>
+                                        <input type="number" min="0" max="23" className="w-full text-xs px-3 py-2 rounded-xl" value={form.lembrete_agua_inicio_h ?? 8} onChange={(e) => setF('lembrete_agua_inicio_h', e.target.value)} />
+                                    </label>
+                                    <label className="space-y-1">
+                                        <span className="text-[11px] font-bold text-slate-500">Até (h)</span>
+                                        <input type="number" min="1" max="24" className="w-full text-xs px-3 py-2 rounded-xl" value={form.lembrete_agua_fim_h ?? 22} onChange={(e) => setF('lembrete_agua_fim_h', e.target.value)} />
+                                    </label>
+                                </div>
+                            )}
+                            <p className="text-[10px] text-slate-500">
+                                {permNotif === 'denied'
+                                    ? 'Notificações bloqueadas nas configurações do navegador; o aviso visual no app continua ativo.'
+                                    : 'Dispara notificação do sistema e aviso no app enquanto ele estiver aberto ou em segundo plano.'}
+                            </p>
+                        </div>
+
                         <button type="submit" className="neu-pill-lime px-5 py-2.5 rounded-2xl text-xs font-extrabold">Salvar metas</button>
                     </form>
                 </section>
@@ -1648,7 +1795,64 @@ Valores nutricionais por porção individual. Quantidades usadas na MESMA unidad
         );
     }
 
-    // Exporta utilitários usados pelo card do Início
-    window.DietaCore = { totaisDia, CONFIG_PADRAO, MASCOTE_SRC };
+    // ==================== MONITOR GLOBAL DE LEMBRETE DE ÁGUA ====================
+    function MonitorLembreteAguaGlobal({ user, mostrarToast }) {
+        const uid = user && user.uid;
+        const escopo = useMemo(() => (uid ? { escopo: 'pessoal', uid } : null), [uid]);
+        const [config, setConfig] = useState(CONFIG_PADRAO);
+        const [dias, setDias] = useState([]);
+        const [treinos, setTreinos] = useState([]);
+
+        useEffect(() => {
+            if (!uid || !escopo) return;
+            const sil = () => {};
+            const unsubs = [
+                CB.subscribeCollection('dieta_config', (docs) => {
+                    const d = docs.find((x) => x.id === 'principal');
+                    setConfig({ ...CONFIG_PADRAO, ...(d || {}) });
+                }, sil, escopo),
+                CB.subscribeCollection('dieta_dias', (d) => setDias(d), sil, escopo),
+                CB.subscribeCollection('treinos_sessoes', (d) => setTreinos(d), sil, escopo)
+            ];
+            return () => unsubs.forEach((u) => u && u());
+        }, [uid, escopo]);
+
+        useEffect(() => {
+            if (!uid) return;
+            const chaveUlt = `cc2_agua_lembrete_ms_${uid}`;
+            const checar = () => {
+                const hoje = hojeISO();
+                const diaHoje = dias.find((d) => d.id === hoje) || { agua: [], refeicoes: [] };
+                const bonus = Boolean(config.bonus_treino_ativo && treinos.some((s) => s.data === hoje));
+                const st = calcularStatusLembreteAgua(diaHoje, config, bonus, new Date());
+                if (!st.deveNotificar) return;
+                let ultMs = 0;
+                try { ultMs = Number(localStorage.getItem(chaveUlt) || 0); } catch (e) {}
+                const agoraMs = Date.now();
+                if (agoraMs - ultMs < st.intervaloMin * 60000) return;
+                try { localStorage.setItem(chaveUlt, String(agoraMs)); } catch (e) {}
+                const corpo = `Faltam ${st.faltamMl} ml para sua meta de hoje (${st.agua}/${st.meta} ml).`;
+                dispararNotificacaoAgua('💧 Hora de beber água!', corpo);
+                if (mostrarToast) mostrarToast(`💧 Hora de beber água! Faltam ${st.faltamMl} ml hoje.`);
+            };
+            checar();
+            const id = setInterval(checar, 60000);
+            const onVis = () => { if (!document.hidden) checar(); };
+            document.addEventListener('visibilitychange', onVis);
+            return () => {
+                clearInterval(id);
+                document.removeEventListener('visibilitychange', onVis);
+            };
+        }, [uid, config, dias, treinos]);
+
+        return null;
+    }
+
+    // Exporta utilitários usados pelo card do Início e pelo App
+    window.DietaCore = {
+        totaisDia, CONFIG_PADRAO, MASCOTE_SRC, MASCOTE_NOME,
+        calcularStatusLembreteAgua, dispararNotificacaoAgua, pedirPermissaoNotif
+    };
+    window.MonitorLembreteAguaGlobal = MonitorLembreteAguaGlobal;
     window.ModuloDieta = ModuloDieta;
 })();
