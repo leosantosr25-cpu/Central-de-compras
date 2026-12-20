@@ -1,16 +1,16 @@
 {
- "quando": "2026-12-19T12:09:04-03:00",
+ "quando": "2026-12-20T12:24:58-03:00",
  "chamadas_ia": 6,
  "limite_atingido": false,
  "parou_por_tempo": false,
  "erro_ia": "",
- "ofertas_novas": 283,
+ "ofertas_novas": 207,
  "lojas": {
   "Tatico": {
-   "imagens": 40,
-   "imagens_novas": 40,
+   "imagens": 39,
+   "imagens_novas": 22,
    "imagens_lidas": 18,
-   "ofertas": 283
+   "ofertas": 207
   },
   "Pro Brazilian": {
    "imagens": 0,
