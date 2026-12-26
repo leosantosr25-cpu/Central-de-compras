@@ -1,26 +1,26 @@
 {
- "quando": "2026-12-25T13:40:19-03:00",
- "chamadas_ia": 8,
+ "quando": "2026-12-26T12:48:20-03:00",
+ "chamadas_ia": 6,
  "limite_atingido": false,
  "parou_por_tempo": false,
  "erro_ia": "",
- "ofertas_novas": 254,
+ "ofertas_novas": 241,
  "lojas": {
   "Tatico": {
-   "imagens": 31,
-   "imagens_novas": 31,
+   "imagens": 26,
+   "imagens_novas": 26,
    "imagens_lidas": 18,
-   "ofertas": 234
+   "ofertas": 241
   },
   "Pro Brazilian": {
    "imagens": 0,
    "imagens_novas": 0,
    "imagens_lidas": 0,
-   "ofertas": 20
+   "ofertas": 0
   },
   "Assaí": {
-   "imagens": 0,
-   "imagens_novas": 0,
+   "imagens": 7,
+   "imagens_novas": 7,
    "imagens_lidas": 0,
    "ofertas": 0
   },
